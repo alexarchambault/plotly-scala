@@ -40,11 +40,12 @@ object Plotly {
     def apply(div: String, data: Seq[Trace]): Unit =
       plotFn(div, stripNulls(data))
 
+    // plotly.js expects an array of traces, not a single one
     def apply(div: String, data: Trace, layout: Layout): Unit =
-      plotFn(div, stripNulls(data), stripNulls(layout))
+      apply(div, Seq(data), layout)
 
     def apply(div: String, data: Trace): Unit =
-      plotFn(div, stripNulls(data))
+      apply(div, Seq(data))
 
     /** Plots a "raw" plotly.js figure
       *
