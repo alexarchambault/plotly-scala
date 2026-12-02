@@ -83,6 +83,13 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(readFromString[Trace](json), bar)
   }
 
+  test("Trace codec should read and write HoverInfo.None as none") {
+    val scatter = Scatter(Seq(1.0)).updated(hoverinfo = HoverInfo.None)
+    val json    = writeToString[Trace](scatter)
+    assertEquals(ujson.read(json).obj.get("hoverinfo"), Some(ujson.Str("none")))
+    assertEquals(readFromString[Trace](json), scatter)
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,

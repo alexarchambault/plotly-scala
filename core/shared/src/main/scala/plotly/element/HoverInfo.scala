@@ -78,7 +78,10 @@ object HoverInfo {
   }
 
   final case class Combination(elements: Seq[Element]) extends HoverInfo {
-    def label: String = elements.map(_.label).mkString("+")
+    // plotly.js doesn't accept empty strings, and uses "none" to hide hover info
+    def label: String =
+      if (elements.isEmpty) "none"
+      else elements.map(_.label).mkString("+")
   }
 
 }
