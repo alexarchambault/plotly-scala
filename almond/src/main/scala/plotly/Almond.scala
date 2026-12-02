@@ -118,9 +118,19 @@ object Almond {
       div: String = ""
   )(implicit
       publish: OutputHandler
+  ): String = {
+    // checks that figure is valid JSON, before it's passed to addStringifiedJson
+    RawJson.checkFigure(figure)
+    displayCheckedJson(figure, div)
+  }
+
+  private def displayCheckedJson(
+      figure: String,
+      div: String
+  )(implicit
+      publish: OutputHandler
   ): String =
-    // jsSnippetFromJson checks that figure is valid JSON, before it's passed to addStringifiedJson
-    display(div, Plotly.jsSnippetFromJson(_, figure), figure)
+    display(div, Plotly.jsSnippetFromCheckedJson(_, figure), figure)
 
   private def display(
       div: String,
@@ -200,9 +210,10 @@ object Almond {
   )(implicit
       publish: OutputHandler
   ): String = {
+    // checks the figure before initializing, so that nothing is displayed if it's invalid
     RawJson.checkFigure(figure)
     ensureInitialized()
-    plotJsonJs(figure, div)
+    displayCheckedJson(figure, div)
   }
 
   implicit class DataOps(val data: Trace) extends AnyVal {

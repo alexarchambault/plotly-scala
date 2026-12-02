@@ -78,12 +78,16 @@ object Plotly {
     */
   def jsSnippetFromJson(div: String, figure: String): String = {
     RawJson.checkFigure(figure)
+    jsSnippetFromCheckedJson(div, figure)
+  }
+
+  // Like jsSnippetFromJson, for figures that RawJson.checkFigure already checked
+  private[plotly] def jsSnippetFromCheckedJson(div: String, figure: String): String =
     s"""(function () {
        |  var figure = ${RawJson.escapeForScript(figure)};
        |
        |  Plotly.newPlot(${jsString(div)}, figure);
        |})();""".stripMargin
-  }
 
   private def readFully(is: InputStream): Array[Byte] = {
     val buffer = new ByteArrayOutputStream()
