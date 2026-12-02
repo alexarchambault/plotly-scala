@@ -598,7 +598,9 @@ object JsoniterCodecsInternals {
             val strings = readSeq(in, stringValueCodec)
             if (strings.contains(null))
               in.decodeError("Unexpected null value in string sequence")
-            val dateTimes = strings.map(LocalDateTime.parse)
+            // only for date-times written like LocalDateTime writes them, so that writing them back
+            // gives the same strings
+            val dateTimes = strings.map(s => LocalDateTime.parse(s).filter(_.toString == s))
             if (dateTimes.forall(_.nonEmpty)) Sequence.DateTimes(dateTimes.flatten)
             else Sequence.Strings(strings)
           case '[' =>
