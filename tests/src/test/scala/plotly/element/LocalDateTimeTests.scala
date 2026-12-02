@@ -77,4 +77,15 @@ class LocalDateTimeTests extends munit.FunSuite {
     assertEquals(PlotlyLocalDateTime.parse("0500-01-02 03:04:05"), Some(PlotlyLocalDateTime(500, 1, 2, 3, 4, 5)))
   }
 
+  test("fractions of seconds should be read, written, and converted from java.time") {
+    val dt = PlotlyLocalDateTime(2020, 1, 2, 3, 4, 5, 250000000)
+    assertEquals(dt.toString, "2020-01-02 03:04:05.25")
+    assertEquals(PlotlyLocalDateTime.parse("2020-01-02 03:04:05.25"), Some(dt))
+    assertEquals(PlotlyLocalDateTime.parse("2020-01-02T03:04:05.000000001").map(_.nano), Some(1))
+    assertEquals(PlotlyLocalDateTime.parse("2020-01-02 03:04:05."), None)
+    assertEquals(PlotlyLocalDateTime.parse("2020-01-02 03:04:05.1234567891"), None)
+    assertEquals(java.time.Instant.parse("2020-01-02T03:04:05.25Z"): PlotlyLocalDateTime, dt)
+    assertEquals(PlotlyLocalDateTime(2020, 1, 2, 3, 4, 5).toString, "2020-01-02 03:04:05")
+  }
+
 }
