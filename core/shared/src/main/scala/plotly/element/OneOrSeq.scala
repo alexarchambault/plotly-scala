@@ -12,4 +12,8 @@ object OneOrSeq {
     One(value)
   implicit def fromSeq[T](seq: Seq[T]): OneOrSeq[T] =
     Sequence(seq)
+
+  // for things like marker sizes, that are doubles, but are often passed as integers
+  implicit def fromIntSeq(seq: Seq[Int]): OneOrSeq[Double] =
+    Sequence(seq.map(_.toDouble))
 }
