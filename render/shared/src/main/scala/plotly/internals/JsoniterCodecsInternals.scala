@@ -169,19 +169,20 @@ object JsoniterCodecsInternals {
     stringCodec(label)((s, in) => map.getOrElse(s, in.decodeError(s"Unrecognized $name: '$s'")))
   }
 
-  implicit val anchorCodec: JsonValueCodec[Anchor]                   = enumCodec[Anchor](_.label)
-  implicit val refCodec: JsonValueCodec[Ref]                         = enumCodec[Ref](_.label)
-  implicit val axisAnchorCodec: JsonValueCodec[AxisAnchor]           = enumCodec[AxisAnchor](_.label)
-  implicit val axisReferenceCodec: JsonValueCodec[AxisReference]     = enumCodec[AxisReference](_.label)
-  implicit val axisTypeCodec: JsonValueCodec[AxisType]               = enumCodec[AxisType](_.label)
-  implicit val barModeCodec: JsonValueCodec[BarMode]                 = enumCodec[BarMode](_.label)
-  implicit val boxModeCodec: JsonValueCodec[BoxMode]                 = enumCodec[BoxMode](_.label)
-  implicit val dashCodec: JsonValueCodec[Dash]                       = enumCodec[Dash](_.label)
-  implicit val fillCodec: JsonValueCodec[Fill]                       = enumCodec[Fill](_.label)
-  implicit val hoverModeCodec: JsonValueCodec[HoverMode]             = enumCodec[HoverMode](_.label)
-  implicit val lineShapeCodec: JsonValueCodec[LineShape]             = enumCodec[LineShape](_.label)
-  implicit val orientationCodec: JsonValueCodec[Orientation]         = enumCodec[Orientation](_.label)
-  implicit val traceOrderCodec: JsonValueCodec[TraceOrder]           = enumCodec[TraceOrder](_.label)
+  implicit val anchorCodec: JsonValueCodec[Anchor]               = enumCodec[Anchor](_.label)
+  implicit val refCodec: JsonValueCodec[Ref]                     = enumCodec[Ref](_.label)
+  implicit val axisAnchorCodec: JsonValueCodec[AxisAnchor]       = enumCodec[AxisAnchor](_.label)
+  implicit val axisReferenceCodec: JsonValueCodec[AxisReference] = enumCodec[AxisReference](_.label)
+  implicit val axisTypeCodec: JsonValueCodec[AxisType]           = enumCodec[AxisType](_.label)
+  implicit val barModeCodec: JsonValueCodec[BarMode]             = enumCodec[BarMode](_.label)
+  implicit val boxModeCodec: JsonValueCodec[BoxMode]             = enumCodec[BoxMode](_.label)
+  implicit val dashCodec: JsonValueCodec[Dash]                   = enumCodec[Dash](_.label)
+  implicit val fillCodec: JsonValueCodec[Fill]                   = enumCodec[Fill](_.label)
+  implicit val lineShapeCodec: JsonValueCodec[LineShape]         = enumCodec[LineShape](_.label)
+  implicit val orientationCodec: JsonValueCodec[Orientation]     = enumCodec[Orientation](_.label)
+  // the flags of trace orders can be in any order
+  implicit val traceOrderCodec: JsonValueCodec[TraceOrder] =
+    enumCodec[TraceOrder](_.label, "reversed+grouped" -> TraceOrder.GroupedReversed)
   implicit val textPositionCodec: JsonValueCodec[TextPosition]       = enumCodec[TextPosition](_.label)
   implicit val barTextPositionCodec: JsonValueCodec[BarTextPosition] = enumCodec[BarTextPosition](_.label)
   implicit val sideCodec: JsonValueCodec[Side]                       = enumCodec[Side](_.label)
@@ -290,6 +291,28 @@ object JsoniterCodecsInternals {
           case l: ZSmooth.Labeled => zSmoothLabeledCodec.encodeValue(l, out)
         }
       def nullValue: ZSmooth = null
+    }
+
+  private val hoverModeLabeledCodec = enumCodec[HoverMode](_.label)
+
+  // HoverMode.False is written as false, the others as strings
+  implicit val hoverModeCodec: JsonValueCodec[HoverMode] =
+    new JsonValueCodec[HoverMode] {
+      def decodeValue(in: JsonReader, default: HoverMode): HoverMode =
+        if (peekToken(in) == 'f') {
+          in.readBoolean()
+          HoverMode.False
+        } else
+          hoverModeLabeledCodec.decodeValue(in, null) match {
+            case HoverMode.False => in.decodeError("Unrecognized HoverMode: 'false'")
+            case other           => other
+          }
+      def encodeValue(x: HoverMode, out: JsonWriter): Unit =
+        x match {
+          case HoverMode.False => out.writeVal(false)
+          case other           => hoverModeLabeledCodec.encodeValue(other, out)
+        }
+      def nullValue: HoverMode = null
     }
 
   implicit val fontWeightCodec: JsonValueCodec[FontWeight] =

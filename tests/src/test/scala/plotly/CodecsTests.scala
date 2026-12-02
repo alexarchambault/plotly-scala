@@ -131,6 +131,17 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(layout, Layout().updated(yaxis2 = Axis().updated(anchor = AxisAnchor.Y)))
   }
 
+  test("Hover mode codec should read and write false as a boolean") {
+    val layout = Layout().updated(hovermode = HoverMode.False)
+    val json   = writeToString(layout)
+    assertEquals(ujson.read(json)("hovermode"), ujson.False)
+    assertEquals(readFromString[Layout](json), layout)
+    val unified = Layout().updated(hovermode = HoverMode.XUnified)
+    assertEquals(ujson.read(writeToString(unified))("hovermode"), ujson.Str("x unified"))
+    assertEquals(readFromString[Layout](writeToString(unified)), unified)
+    assert(Try(readFromString[Layout]("""{"hovermode": "false"}""")).isFailure)
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,
