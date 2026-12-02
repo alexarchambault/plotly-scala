@@ -6,7 +6,8 @@ import java.util.Locale
 
 import plotly.Codecs._
 import plotly.layout._
-import java.nio.file.Files
+import java.nio.charset.StandardCharsets
+import java.nio.file.{FileAlreadyExistsException, Files, StandardOpenOption}
 
 import com.github.plokhotnyuk.jsoniter_scala.core.{writeToString, JsonValueCodec}
 import plotly.internals.{Properties, RawJson}
@@ -181,37 +182,24 @@ object Plotly {
 
     val f0 = new File(path)
 
-    val f =
-      if (addSuffixIfExists) {
-        lazy val name = f0.getName
-        lazy val idx  = name.lastIndexOf('.')
+    lazy val name = f0.getName
+    lazy val idx  = name.lastIndexOf('.')
 
-        lazy val (prefix, suffixOpt) =
-          if (idx < 0)
-            (name, None)
-          else
-            (name.take(idx), Some(name.drop(idx + 1)))
-
-        def nameWithIndex(idx: Int) =
-          s"$prefix-$idx${suffixOpt.fold("")("." + _)}"
-
-        @tailrec
-        def nonExisting(counter: Option[Int]): File = {
-          val f = counter.fold(f0) { n =>
-            new File(f0.getParentFile, nameWithIndex(n))
-          }
-
-          if (f.exists())
-            nonExisting(counter.fold(Some(1))(n => Some(n + 1)))
-          else
-            f
-        }
-
-        nonExisting(None)
-      } else if (f0.exists())
-        throw new Exception(s"$f0 already exists")
+    lazy val (prefix, suffixOpt) =
+      if (idx < 0)
+        (name, None)
       else
-        f0
+        (name.take(idx), Some(name.drop(idx + 1)))
+
+    def nameWithIndex(idx: Int) =
+      s"$prefix-$idx${suffixOpt.fold("")("." + _)}"
+
+    // the files we try to write, in order
+    def candidates: Iterator[File] =
+      if (addSuffixIfExists)
+        Iterator.single(f0) ++ Iterator.from(1).map(n => new File(f0.getParentFile, nameWithIndex(n)))
+      else
+        Iterator.single(f0)
 
     val plotlyHeader =
       if (useCdn)
@@ -238,7 +226,31 @@ object Plotly {
          |</html>
        """.stripMargin
 
-    Files.write(f.toPath, html.getBytes("UTF-8"))
+    val content = html.getBytes(StandardCharsets.UTF_8)
+
+    for (dir <- Option(f0.getAbsoluteFile.getParentFile))
+      Files.createDirectories(dir.toPath)
+
+    // CREATE_NEW, so that we never overwrite a file, even one created concurrently
+    // after we checked if it existed
+    @tailrec
+    def write(it: Iterator[File]): File = {
+      val f       = it.next()
+      val written =
+        try {
+          Files.write(f.toPath, content, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+          true
+        } catch {
+          case _: FileAlreadyExistsException if it.hasNext =>
+            false
+          case _: FileAlreadyExistsException =>
+            throw new Exception(s"$f already exists")
+        }
+      if (written) f
+      else write(it)
+    }
+
+    val f = write(candidates)
 
     if (openInBrowser)
       openFileInBrowser(f)
