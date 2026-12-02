@@ -62,12 +62,22 @@ object JsoniterCodecsInternals {
     t
   }
 
-  // Returns the first token of the first element of the first element of the upcoming array of arrays
-  // (or ']' if one of them is empty), without consuming anything
+  // Returns the first token of the first element of the first non-empty element of the upcoming array
+  // of arrays (or ']' if they're all empty), without consuming anything
   private def peekFirstNestedArrayElementToken(in: JsonReader): Byte = {
     in.setMark()
-    val isNestedArray = in.isNextToken('[') && in.isNextToken('[')
-    val t             = if (isNestedArray) in.nextToken() else 0: Byte
+    var isNestedArray = in.isNextToken('[')
+    var t             = 0: Byte
+    var done          = !isNestedArray
+    while (!done)
+      if (in.isNextToken('[')) {
+        t = in.nextToken()
+        // skip empty arrays, like the first one in [[], ["a"]]
+        done = t != ']' || !in.isNextToken(',')
+      } else {
+        isNestedArray = false
+        done = true
+      }
     in.rollbackToMark()
     if (!isNestedArray)
       in.decodeError("expected '[['")

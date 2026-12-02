@@ -52,6 +52,21 @@ class CodecsTests extends munit.FunSuite {
     roundTrip(Heatmap().updated(z = Seq(Seq(1.0, 2.0), Seq(3.0, 4.0))))
   }
 
+  test("Sequence codec should read nested sequences starting with empty ones") {
+    assertEquals(
+      readFromString[Trace]("""{"type": "bar", "x": [[], ["a", "b"]], "y": [1, 2]}"""),
+      Bar(Sequence.NestedStrings(Seq(Seq(), Seq("a", "b"))), Seq(1.0, 2.0))
+    )
+    assertEquals(
+      readFromString[Trace]("""{"type": "heatmap", "z": [[], [], [1, 2]]}"""),
+      Heatmap(Seq(Seq(), Seq(), Seq(1.0, 2.0)))
+    )
+    assertEquals(
+      readFromString[Trace]("""{"type": "heatmap", "z": [[], []]}"""),
+      Heatmap(Seq(Seq.empty[Double], Seq.empty[Double]))
+    )
+  }
+
   test("Trace codec should round-trip enums, flags, colors and unions") {
     roundTrip(
       Scatter(Seq(1.0, 2.0)).updated(
