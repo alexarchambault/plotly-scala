@@ -45,47 +45,53 @@ object Almond {
 
     // offline mode like in plotly-python
 
-    // offline, plotly.js sees the CommonJS module of define, and sets its exports
-    val requireInit =
+    val html =
       if (offline)
-        s"""define('plotly', function(require, exports, module) {
-           |  ${Plotly.plotlyMinJs}
-           |});
-        """.stripMargin
-      else
-        s"""require.config({
-           |  paths: {
-           |    plotly: 'https://cdn.plot.ly/plotly-${Plotly.plotlyVersion}.min'
-           |  },
-           |  // plotly.js >= 3 doesn't define an AMD module, it only sets window.Plotly
-           |  shim: {
-           |    plotly: { exports: 'Plotly' }
-           |  }
-           |});
-        """.stripMargin
+        // plotly.min.js is large (several MB), so it's only put once in the page, in a function
+        // that's either passed to define, or called directly
+        s"""
+      <script type="text/javascript">
+        (function () {
+          // With RequireJS, plotly.js sees the CommonJS module of define, and sets its exports.
+          // Without it, these parameters are undefined, and plotly.js sets window.Plotly.
+          function plotlyJs(require, exports, module) {
+            ${Plotly.plotlyMinJs}
+          }
 
-    // offline, without RequireJS, plotly.js defines window.Plotly itself
-    val noRequireInit =
-      if (offline)
-        s"""(function () {
-           |  ${Plotly.plotlyMinJs}
-           |})();
-           |window.plotlyScalaPlotly = Promise.resolve(window.Plotly);
-        """.stripMargin
-      else
-        withPlotly("function () {}")
+          if ($hasRequireJs) {
+            define('plotly', plotlyJs);
 
-    val html = s"""
+            require(['plotly'], function(Plotly) {
+              window.Plotly = Plotly;
+            });
+          }
+          else {
+            plotlyJs();
+            window.plotlyScalaPlotly = Promise.resolve(window.Plotly);
+          }
+        })();
+      </script>
+    """
+      else
+        s"""
       <script type="text/javascript">
         if ($hasRequireJs) {
-          $requireInit
+          require.config({
+            paths: {
+              plotly: 'https://cdn.plot.ly/plotly-${Plotly.plotlyVersion}.min'
+            },
+            // plotly.js >= 3 doesn't define an AMD module, it only sets window.Plotly
+            shim: {
+              plotly: { exports: 'Plotly' }
+            }
+          });
 
           require(['plotly'], function(Plotly) {
             window.Plotly = Plotly;
           });
         }
         else {
-          $noRequireInit
+          ${withPlotly("function () {}")}
         }
       </script>
     """
