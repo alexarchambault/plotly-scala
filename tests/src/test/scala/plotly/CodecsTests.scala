@@ -125,6 +125,12 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(allTextInfo, ujson.Str(TextInfo.flags.map(_.label).mkString("+")))
   }
 
+  test("Axis anchor codec should round-trip y") {
+    val layout = Layout().updated(yaxis2 = Axis().updated(anchor = AxisAnchor.Reference(AxisReference.Y)))
+    assertEquals(readFromString[Layout](writeToString(layout)), layout)
+    assertEquals(layout, Layout().updated(yaxis2 = Axis().updated(anchor = AxisAnchor.Y)))
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,

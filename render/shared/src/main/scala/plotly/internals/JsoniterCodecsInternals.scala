@@ -158,7 +158,13 @@ object JsoniterCodecsInternals {
       enumerate: Enumerate[T],
       ct: ClassTag[T]
   ): JsonValueCodec[T] = {
-    lazy val map  = aliases.toMap ++ enumerate().map(e => label(e) -> e)
+    lazy val map = {
+      val values = enumerate()
+      val labels = values.map(label)
+      // checks that the values can be read back
+      assert(labels.distinct.length == labels.length, s"Duplicated labels in ${values.mkString(", ")}")
+      labels.zip(values).toMap ++ aliases
+    }
     lazy val name = ct.runtimeClass.getName.split('.').last.split('$').filter(_.nonEmpty).mkString(".")
     stringCodec(label)((s, in) => map.getOrElse(s, in.decodeError(s"Unrecognized $name: '$s'")))
   }

@@ -12,5 +12,8 @@ object AxisAnchor {
     deprecatedSettersSince = "0.8.6"
   ) final case class Reference(axisReference: AxisReference) extends AxisAnchor(axisReference.label)
   case object Free                                           extends AxisAnchor("free")
-  case object Y                                              extends AxisAnchor("y")
+
+  // Used to be a distinct case object, written as "y" like Reference(AxisReference.Y), and read
+  // back as either of them
+  val Y: AxisAnchor = Reference(AxisReference.Y)
 }
