@@ -153,6 +153,20 @@ class CodecsTests extends munit.FunSuite {
     roundTrip(Histogram(Seq(1.0, 2.0)).updated(xaxis = AxisReference.X2, yaxis = AxisReference.Y2))
   }
 
+  test("Trace codec should read partially specified bins, and text fonts without family") {
+    assertEquals(
+      readFromString[Trace](
+        """{"type": "histogram", "x": [1, 2], "xbins": {"size": 1}, "ybins": {"start": "2020-01-01", "size": "M1"}}"""
+      ),
+      Histogram(Seq(1.0, 2.0))
+        .updated(xbins = Bins().updated(size = 1), ybins = Bins().updated(start = "2020-01-01", size = "M1"))
+    )
+    assertEquals(
+      readFromString[Trace]("""{"y": [1], "textfont": {"size": 14}}"""),
+      Scatter(Seq(1.0)).updated(textfont = TextFont().updated(size = 14.0))
+    )
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,

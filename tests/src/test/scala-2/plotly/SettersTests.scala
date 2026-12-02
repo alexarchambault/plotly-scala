@@ -90,7 +90,7 @@ class SettersTests extends munit.FunSuite {
     classOf[ColorBar]               -> true,
     classOf[Contours]               -> true,
     classOf[AxisAnchor.Reference]   -> false,
-    classOf[Bins]                   -> false,
+    classOf[Bins]                   -> true,
     classOf[BoxMean.Bool]           -> false,
     classOf[BoxPoints.Bool]         -> false,
     classOf[Color.HSL]              -> false,
