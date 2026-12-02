@@ -174,7 +174,7 @@ object Almond {
       publish: OutputHandler
   ): String = {
     ensureInitialized()
-    plotJs(data, layout, config)
+    plotJs(data, layout, config, div = div)
   }
 
   /** Plots a "raw" plotly.js figure
