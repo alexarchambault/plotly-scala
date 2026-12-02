@@ -217,17 +217,14 @@ import scalatags.JsDom.tags2
   def unindent(source: String): String = {
 
     val lines                         = source.linesIterator.toVector
-    val nonEmptyLines: Vector[String] = lines.filter(_.exists(!_.isSpaceChar))
+    val nonEmptyLines: Vector[String] = lines.filter(_.exists(!_.isWhitespace))
 
     if (nonEmptyLines.isEmpty)
       source
     else {
 
-      val dropCount = LazyList
-        .from(0)
-        .takeWhile(idx => nonEmptyLines.forall(str => str(idx) == nonEmptyLines.head(idx)))
-        .lastOption
-        .fold(0)(_ + 1)
+      // the smallest indentation of the non-empty lines
+      val dropCount = nonEmptyLines.map(_.segmentLength(_.isWhitespace)).min
 
       if (dropCount == 0)
         source
