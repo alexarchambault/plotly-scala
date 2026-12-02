@@ -530,9 +530,9 @@ object Heatmap {
     high: Option[Sequence] = None,
     low: Option[Sequence] = None,
     open: Option[Sequence] = None,
-    decreasing: Option[Marker] = None,
-    increasing: Option[Marker] = None,
-    line: Option[Marker] = None,
+    decreasing: Option[DirectionStyle] = None,
+    increasing: Option[DirectionStyle] = None,
+    line: Option[Line] = None,
     xaxis: Option[AxisReference] = None,
     yaxis: Option[AxisReference] = None,
     @since("0.8.6")

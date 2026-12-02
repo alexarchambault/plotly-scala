@@ -504,6 +504,16 @@ class CodecsTests extends munit.FunSuite {
     )
     roundTrip(Image(Seq(Seq(Seq(1.0, 2.0, 3.0)))).updated(zsmooth = ZSmooth.Fast))
     roundTrip(Candlestick().updated(whiskerwidth = 0.2, name = "candles"))
+    roundTrip(
+      Candlestick().updated(
+        increasing = DirectionStyle().updated(
+          fillcolor = Color.StringColor("green"),
+          line = Line().updated(color = Color.StringColor("darkgreen"), width = 2.0)
+        ),
+        decreasing = DirectionStyle().updated(fillcolor = Color.StringColor("red")),
+        line = Line().updated(width = 1.5)
+      )
+    )
   }
 
   test("Trace codec should round-trip surface attributes") {
