@@ -41,7 +41,9 @@ object DocumentationTests {
     if (is == null)
       throw new NoSuchElementException(s"Resource $resPath")
 
-    val res = readFully(is)
+    val res =
+      try readFully(is)
+      finally is.close()
 
     new String(res, "UTF-8")
   }
