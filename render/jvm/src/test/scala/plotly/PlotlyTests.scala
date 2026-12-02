@@ -3,6 +3,7 @@ package plotly
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 
+import plotly.Plotly._
 import plotly.layout._
 
 class PlotlyTests extends munit.FunSuite {
@@ -38,8 +39,8 @@ class PlotlyTests extends munit.FunSuite {
     withTempDir { dir =>
       val path   = dir.resolve("a/b/plot.html").toString
       val traces = Seq(Scatter(Seq(1.0, 2.0)))
-      val f1     = Plotly.plot(path, traces, Layout(), openInBrowser = false)
-      val f2     = Plotly.plot(path, traces, Layout(), openInBrowser = false)
+      val f1     = traces.plot(path, Layout(), Config(), useCdn = true, openInBrowser = false, addSuffixIfExists = true)
+      val f2     = traces.plot(path, Layout(), Config(), useCdn = true, openInBrowser = false, addSuffixIfExists = true)
       assertEquals(f1.toPath, dir.resolve("a/b/plot.html"))
       assertEquals(f2.toPath, dir.resolve("a/b/plot-1.html"))
       val html = new String(Files.readAllBytes(f2.toPath), StandardCharsets.UTF_8)

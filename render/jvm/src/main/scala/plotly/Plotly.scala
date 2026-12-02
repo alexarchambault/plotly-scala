@@ -291,6 +291,30 @@ object Plotly {
   }
 
   implicit class TraceOps(val trace: Trace) extends AnyVal {
+
+    /** Writes an HTML file plotting this, and optionally opens it in a browser
+      *
+      * @return
+      *   the file that was written
+      */
+    def plot(
+        path: String,
+        layout: Layout,
+        config: Config,
+        useCdn: Boolean,
+        openInBrowser: Boolean,
+        addSuffixIfExists: Boolean
+    ): File =
+      Plotly.plot(
+        path,
+        Seq(trace),
+        layout,
+        config = config,
+        useCdn = useCdn,
+        openInBrowser = openInBrowser,
+        addSuffixIfExists = addSuffixIfExists
+      )
+
     def plot(
         path: String,
         layout: Layout,
@@ -321,6 +345,30 @@ object Plotly {
   }
 
   implicit class TraceSeqOps(val traces: Seq[Trace]) extends AnyVal {
+
+    /** Writes an HTML file plotting this, and optionally opens it in a browser
+      *
+      * @return
+      *   the file that was written
+      */
+    def plot(
+        path: String,
+        layout: Layout,
+        config: Config,
+        useCdn: Boolean,
+        openInBrowser: Boolean,
+        addSuffixIfExists: Boolean
+    ): File =
+      Plotly.plot(
+        path,
+        traces,
+        layout,
+        config = config,
+        useCdn = useCdn,
+        openInBrowser = openInBrowser,
+        addSuffixIfExists = addSuffixIfExists
+      )
+
     def plot(
         path: String,
         layout: Layout,
