@@ -231,11 +231,11 @@ object Box {
   deprecatedSettersMessage = "Use updated instead",
   deprecatedSettersSince = "0.8.6"
 ) final case class Bar(
-    x: Sequence,
-    y: Sequence,
+    x: Option[Sequence] = None,
+    y: Option[Sequence] = None,
     @since
     name: Option[String] = None,
-    text: Option[Seq[String]] = None,
+    text: Option[OneOrSeq[String]] = None,
     marker: Option[Marker] = None,
     orientation: Option[Orientation] = None,
     xaxis: Option[AxisReference] = None,
@@ -1379,6 +1379,11 @@ object ScatterPolarGl {
     selected: Option[Selection] = None,
     unselected: Option[Selection] = None
 ) extends Trace
+
+object Bar {
+  def apply(x: Sequence, y: Sequence): Bar =
+    Bar().copy(x = Some(x), y = Some(y))
+}
 
 object BarPolar {
   def apply(r: Sequence, theta: Sequence): BarPolar =

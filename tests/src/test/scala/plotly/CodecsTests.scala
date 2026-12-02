@@ -167,6 +167,13 @@ class CodecsTests extends munit.FunSuite {
     )
   }
 
+  test("Trace codec should read bar traces without x or y, and with a single text") {
+    assertEquals(
+      readFromString[Trace]("""{"type": "bar", "y": [1, 2], "x0": 1, "dx": 2, "text": "hi"}"""),
+      Bar().updated(y = Seq(1.0, 2.0), x0 = 1, dx = 2.0, text = "hi")
+    )
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,
