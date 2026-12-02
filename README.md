@@ -10,7 +10,7 @@ Scala bindings for [plotly.js](https://plot.ly/javascript/)
 
 *plotly-scala* is a Scala library able to output JSON that can be passed to [plotly.js](https://plot.ly/javascript/) (it currently targets plotly.js 4.x). Its classes closely follow the API of plotly.js, so that one can use plotly-scala by following the [documentation](https://plot.ly/javascript/) of plotly.js. These classes can be converted to JSON, that can be fed directly to plotly.js.
 
-It can be used from [almond](https://github.com/jupyter-scala/jupyter-scala/tree/develop), from scala-js, or from a Scala REPL like [Ammonite](https://github.com/lihaoyi/Ammonite), to plot things straightaway in the browser.
+It can be used from [almond](https://almond.sh), from scala-js, or from a Scala REPL like [Ammonite](https://github.com/lihaoyi/Ammonite), to plot things straightaway in the browser.
 
 It runs demos of the plotly.js documentation during its tests, to ensure that it is fine with all their features. That allows it to reliably cover a wide range of the plotly.js features - namely, all the examples of the supported sections of the plotly.js documentation are guaranteed to be fine.
 
@@ -154,8 +154,6 @@ Most high-level Javascript libraries for plotting have well designed APIs, enfor
 
 Having the ability to convert these classes to JSON, the codecs can also go the other way around: from plotly.js-compatible JSON to plotly-scala Scala classes. This way of going is used by the tests of plotly-scala, to ensure that the examples of the plotly.js documentation, illustrating a wide range of the features of plotly.js, can be represented via the classes of plotly-scala. Namely, the Javascript examples of the documentation of plotly.js are run inside a [Rhino](https://developer.mozilla.org/en-US/docs/Mozilla/Projects/Rhino) VM, with mocks of the plotly API. These mocks allow to keep the Javascript objects passed to the plotly.js API, and convert them to JSON. These JSON objects are then validated against the codecs of plotly-scala, to ensure that all their fields can be decoded by them. If these are fine, this gives a proof that all the features of the examples have a counterpart in plotly-scala.
 
-Internally, plotly-scala uses [circe](https://github.com/travisbrown/circe) (along with custom codec derivation mechanisms) to convert things to JSON, then render them. The circe objects don't appear in the plotly-scala API - circe is only used internally. The plotly-scala API only returns JSON strings, that can be passed to plotly.js. In subsequent versions, plotly-scala will likely try to shade circe and its dependencies, or switch to a more lightweight JSON library.
-
 ## Supported features
 
 plotly-scala supports the features illustrated in the following sections of the plotly.js documentation:
@@ -195,7 +193,7 @@ Some of these are illustrated in the [demo](https://alexarchambault.github.io/pl
 
 The following workflow can be followed to add support for extra sections of the plotly.js documentation:
 - find the corresponding directory in the [source](https://github.com/plotly/graphing-library-docs/tree/fbb3950a44b6461ab1e2d7e11b9b94ed5d85e62f/_posts/plotly_js) of the plotly.js documentation. These directories can also be found in the sources of plotly-scala, under `plotly-documentation/_posts/plotly_js`, if its repository has been cloned with the `--recursive` option,
-- enabling testing of the corresponding documentation section examples in the `DocumentationTests` class, around [this line](https://github.com/alexarchambault/plotly-scala/blob/master/tests/src/test/scala/plotly/doc/DocumentationTests.scala#L224),
+- enabling testing of the corresponding documentation section examples in the [`DocumentationTests`](https://github.com/alexarchambault/plotly-scala/blob/main/tests/src/test/scala/plotly/doc/DocumentationTests.scala) class, by adding the section directory to `subDirNames`,
 - running the tests with `./mill -w "tests[2.13.18].test"`,
 - fixing the possible Javascript typos in the plotly-documentation submodule in the plotly-scala sources, so that the enabled JS snippets run fine with Rhino from the tests, then committing these fixes to [`plotly/graphing-library-docs`](https://github.com/plotly/graphing-library-docs),
 - add the required fields / class definitions, and possibly codecs, to have the added tests pass.
