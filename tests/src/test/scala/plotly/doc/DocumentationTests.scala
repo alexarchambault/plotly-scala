@@ -288,8 +288,7 @@ class DocumentationTests extends munit.FunSuite {
     "statistical/box/2015-08-11-fully-styled-box-plots.html" -> "cls (likely a typo for colors[i]) isn't a valid color",
     "financial/funnel/2019-06-27-multi-funnelarea.html"      -> "its layout has showlegend: 'true', a string",
     "financial/funnel/2019-06-27-stacked-funnel.html"        -> "its layout has showlegend: 'True', a string",
-    "financial/funnel/2019-06-27-funnelarea.html"            ->
-      "its shapes have numbers as x0 and x1, that plotly-scala's Shape only accepts as strings"
+    "financial/funnel/2019-06-27-funnelarea.html"            -> "its layout has showlegend: 'True', a string"
   )
 
   for {

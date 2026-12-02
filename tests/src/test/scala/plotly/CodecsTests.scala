@@ -142,6 +142,13 @@ class CodecsTests extends munit.FunSuite {
     assert(Try(readFromString[Layout]("""{"hovermode": "false"}""")).isFailure)
   }
 
+  test("Shape codec should accept numbers and strings as coordinates") {
+    val layout = Layout().updated(
+      shapes = Seq(Shape().updated(x0 = 1.5, x1 = "2020-01-02", y0 = "a", y1 = 2))
+    )
+    assertEquals(readFromString[Layout](writeToString(layout)), layout)
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,

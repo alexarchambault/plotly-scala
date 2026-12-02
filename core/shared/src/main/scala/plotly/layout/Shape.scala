@@ -1,7 +1,7 @@
 package plotly.layout
 
 import dataclass.data
-import plotly.element.{Color, Line}
+import plotly.element.{Color, Element, Line}
 
 @data(
   optionSetters = true,
@@ -14,10 +14,10 @@ import plotly.element.{Color, Line}
     `type`: Option[String] = None,
     xref: Option[String] = None,
     yref: Option[String] = None,
-    x0: Option[String] = None,
-    y0: Option[Double] = None,
-    x1: Option[String] = None,
-    y1: Option[Double] = None,
+    x0: Option[Element] = None,
+    y0: Option[Element] = None,
+    x1: Option[Element] = None,
+    y1: Option[Element] = None,
     fillcolor: Option[Color] = None,
     opacity: Option[Double] = None,
     line: Option[Line] = None
