@@ -210,6 +210,20 @@ class SchemaTests extends munit.FunSuite {
     )
   }
 
+  test("Marker symbols should be exhaustive") {
+    val values     = SchemaTests.schema("traces")("scatter")("attributes")("marker")("symbol")("values").arr
+    val fromSchema = values.collect { case ujson.Str(s) if !s.head.isDigit => s }.toSet
+    val symbols    = Enumerate[Symbol].apply()
+    compareValues(fromSchema, symbols.map(_.label).toSet)
+    // the indices of the symbols come right before their names in the schema, as numbers and strings
+    val indices = values.toSeq
+      .sliding(3)
+      .collect { case Seq(ujson.Num(idx), _, ujson.Str(name)) => name -> idx.toInt }
+      .toMap
+    for (symbol <- symbols)
+      assertEquals(symbol.idx, indices(symbol.label), symbol.label)
+  }
+
   test("Box mode should be exhaustive") {
     compareValues(
       SchemaTests.schema("traces")("box")("layoutAttributes")("boxmode")("values").arr.map(_.str).toSet,
