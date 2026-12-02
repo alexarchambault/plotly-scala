@@ -149,6 +149,10 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(readFromString[Layout](writeToString(layout)), layout)
   }
 
+  test("Trace codec should round-trip the axes of histograms") {
+    roundTrip(Histogram(Seq(1.0, 2.0)).updated(xaxis = AxisReference.X2, yaxis = AxisReference.Y2))
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,

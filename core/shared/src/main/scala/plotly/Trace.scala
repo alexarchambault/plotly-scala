@@ -319,7 +319,7 @@ object Box {
     @since("0.8.2")
     hovertemplate: Option[OneOrSeq[String]] = None,
     @since("0.8.5")
-    yaxis: Option[String] = None,
+    yaxis: Option[AxisReference] = None,
     hovertext: Option[OneOrSeq[String]] = None,
     @since("0.8.6")
     visible: Option[Visible] = None,
