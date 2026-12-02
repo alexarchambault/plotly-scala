@@ -224,6 +224,37 @@ class SchemaTests extends munit.FunSuite {
       assertEquals(symbol.idx, indices(symbol.label), symbol.label)
   }
 
+  test("Other enums should be exhaustive") {
+    import plotly.layout._
+    compareValues(
+      SchemaTests.schema("traces")("bar")("layoutAttributes")("barmode")("values").arr.map(_.str).toSet,
+      Enumerate[BarMode].apply().map(_.label).toSet
+    )
+    compareValues(
+      SchemaTests.enumeratedAttributeValues("scatter", "fill").toSet,
+      Enumerate[Fill].apply().map(_.label).toSet
+    )
+    // HoverOn has the flags of hoveron, and their combination
+    val hoverOnFlags = SchemaTests.flagAttributeFlags("scatter", "hoveron")
+    compareValues(
+      hoverOnFlags.toSet + hoverOnFlags.mkString("+"),
+      Enumerate[HoverOn].apply().map(_.label).toSet
+    )
+    compareValues(
+      SchemaTests.traceAttributes("scatter")("marker")("sizemode")("values").arr.map(_.str).toSet,
+      Enumerate[SizeMode].apply().map(_.label).toSet
+    )
+    compareValues(
+      layoutAttribute("xaxis", "ticks", "values").arr.map(_.str).toSet,
+      Enumerate[Ticks].apply().map(_.label).toSet
+    )
+    compareValues(
+      layoutAttribute("xaxis", "side", "values").arr.map(_.str).toSet ++
+        layoutAttribute("yaxis", "side", "values").arr.map(_.str),
+      Enumerate[Side].apply().map(_.label).toSet
+    )
+  }
+
   test("Box mode should be exhaustive") {
     compareValues(
       SchemaTests.schema("traces")("box")("layoutAttributes")("boxmode")("values").arr.map(_.str).toSet,
