@@ -90,6 +90,14 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(readFromString[Trace](json), scatter)
   }
 
+  test("HistNorm codec should write HistNorm.Count as an empty string, and read legacy count values") {
+    val histogram = Histogram(Seq(1.0, 2.0)).updated(histnorm = HistNorm.Count)
+    val json      = writeToString[Trace](histogram)
+    assertEquals(ujson.read(json).obj.get("histnorm"), Some(ujson.Str("")))
+    assertEquals(readFromString[Trace](json), histogram)
+    assertEquals(readFromString[Trace]("""{"type": "histogram", "x": [1, 2], "histnorm": "count"}"""), histogram)
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,

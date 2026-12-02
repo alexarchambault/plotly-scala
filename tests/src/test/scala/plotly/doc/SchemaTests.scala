@@ -164,6 +164,14 @@ class SchemaTests extends munit.FunSuite {
     compareValues(fromSchema, fromLib)
   }
 
+  test("Histogram normalizations should be exhaustive") {
+    for (traceType <- Seq("histogram", "histogram2d", "histogram2dcontour"))
+      compareValues(
+        SchemaTests.enumeratedAttributeValues(traceType, "histnorm").toSet,
+        Enumerate[HistNorm].apply().map(_.label).toSet
+      )
+  }
+
   test("Box mode should be exhaustive") {
     compareValues(
       SchemaTests.schema("traces")("box")("layoutAttributes")("boxmode")("values").arr.map(_.str).toSet,
