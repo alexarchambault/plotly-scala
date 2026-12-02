@@ -6,7 +6,7 @@ import plotly.Codecs._
 import plotly.layout._
 import java.nio.file.Files
 
-import com.github.plokhotnyuk.jsoniter_scala.core.writeToString
+import com.github.plokhotnyuk.jsoniter_scala.core.{writeToString, JsonValueCodec}
 import plotly.internals.{Properties, RawJson}
 
 import scala.annotation.tailrec
@@ -16,9 +16,30 @@ object Plotly {
   def jsonSnippet(data: Seq[Trace], layout: Layout, config: Config): String =
     s"""{"data":${writeToString(data)},"layout":${writeToString(layout)},"config":${writeToString(config)}}"""
 
-  // JavaScript string literal for s
-  private def jsString(s: String): String =
-    "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
+  // JavaScript string literal for s, that can be put in an HTML script element as is
+  private def jsString(s: String): String = {
+    val b = new StringBuilder
+    b += '\''
+    s.foreach {
+      case '\\' => b ++= "\\\\"
+      case '\'' => b ++= "\\'"
+      case '\n' => b ++= "\\n"
+      case '\r' => b ++= "\\r"
+      // prevents things like "</script>" from closing the script element
+      case '<' => b ++= "\\u003c"
+      // line terminators in JavaScript, before ES2019
+      case c if c == 0x2028 || c == 0x2029 =>
+        b ++= "\\u"
+        b ++= Integer.toHexString(c)
+      case c => b += c
+    }
+    b += '\''
+    b.result()
+  }
+
+  // JSON of value, that can be put in an HTML script element as is
+  private def scriptJson[T: JsonValueCodec](value: T): String =
+    RawJson.escapeForScript(writeToString(value))
 
   def jsSnippet(div: String, data: Seq[Trace], layout: Layout, config: Config): String = {
 
@@ -28,7 +49,7 @@ object Plotly {
 
     for ((d, idx) <- data.zipWithIndex) {
       b ++= s"  var data$idx = "
-      b ++= writeToString(d)
+      b ++= scriptJson(d)
       b ++= ";\n"
     }
 
@@ -36,9 +57,9 @@ object Plotly {
     b ++= data.indices.map(idx => s"data$idx").mkString("var data = [", ", ", "];")
     b ++= "\n"
     b ++= "  var layout = "
-    b ++= writeToString(layout)
-    b ++= ";\n var config = "
-    b ++= writeToString(config)
+    b ++= scriptJson(layout)
+    b ++= ";\n  var config = "
+    b ++= scriptJson(config)
     b ++= ";\n\n  Plotly.newPlot("
     b ++= jsString(div)
     b ++= ", data, layout, config);\n"
