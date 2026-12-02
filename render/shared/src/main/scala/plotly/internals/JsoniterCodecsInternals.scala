@@ -1,8 +1,6 @@
 package plotly
 package internals
 
-import java.math.BigInteger
-
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros._
 import plotly.element._
@@ -367,26 +365,38 @@ object JsoniterCodecsInternals {
     if (Color.StringColor.colors(s.toLowerCase(java.util.Locale.ROOT))) Some(Color.StringColor(s))
     else None
 
-  private val HexaColor3 = "#([0-9a-fA-F]{3})".r
-  private val HexaColor6 = "#([0-9a-fA-F]{6})".r
+  private val HexaColor = "#((?:[0-9a-fA-F]{3}){1,2}|(?:[0-9a-fA-F]{4}){1,2})".r
 
-  private def parseRGB(s: String): Option[Color.RGB] = {
-    def parseHex(s: String, from: Int, until: Int) =
-      new BigInteger(s.substring(from, until), 16).intValue()
+  // Like in CSS, #RGB, #RGBA, #RRGGBB and #RRGGBBAA, the one-digit components of the
+  // former two standing for components with that digit repeated (#fff is #ffffff)
+  private def parseHexColor(s: String): Option[Color] =
     s match {
-      case _ if s.startsWith("rgb(") && s.endsWith(")") =>
-        s.stripPrefix("rgb(").stripSuffix(")").split(',').map(_.trim).map(s => Try(s.toInt).toOption) match {
-          case Array(Some(r), Some(g), Some(b)) => Some(Color.RGB(r, g, b))
-          case _                                => None
+      case HexaColor(hex) =>
+        val digitsPerComponent = if (hex.length <= 4) 1 else 2
+        val components         = hex
+          .grouped(digitsPerComponent)
+          .map { c =>
+            val value = Integer.parseInt(c, 16)
+            if (digitsPerComponent == 1) value * 17 else value
+          }
+          .toVector
+        components match {
+          case Vector(r, g, b)    => Some(Color.RGB(r, g, b))
+          case Vector(r, g, b, a) => Some(Color.RGBA(r, g, b, a / 255.0))
+          case _                  => None
         }
-      case HexaColor3(hex) =>
-        Some(Color.RGB(parseHex(hex, 0, 1), parseHex(hex, 1, 2), parseHex(hex, 2, 3)))
-      case HexaColor6(hex) =>
-        Some(Color.RGB(parseHex(hex, 0, 2), parseHex(hex, 2, 4), parseHex(hex, 4, 6)))
       case _ =>
         None
     }
-  }
+
+  private def parseRGB(s: String): Option[Color.RGB] =
+    if (s.startsWith("rgb(") && s.endsWith(")"))
+      s.stripPrefix("rgb(").stripSuffix(")").split(',').map(_.trim).map(s => Try(s.toInt).toOption) match {
+        case Array(Some(r), Some(g), Some(b)) => Some(Color.RGB(r, g, b))
+        case _                                => None
+      }
+    else
+      None
 
   // Accepts numbers, like 40, and percentages, like 40%, returning 40 for both
   private def decodeNum(s: String) =
@@ -410,6 +420,7 @@ object JsoniterCodecsInternals {
           val s = in.readString(null)
           parseHSL(s)
             .orElse(parseRGB(s))
+            .orElse(parseHexColor(s))
             .orElse(parseRGBA(s))
             .orElse(parseStringColor(s))
             .getOrElse(in.decodeError(s"Unrecognized color: '$s'"))

@@ -566,6 +566,21 @@ class CodecsTests extends munit.FunSuite {
     assert(Try(readFromString[Trace]("""{"y": [1], "marker": {"color": "notacolor"}}""")).isFailure)
   }
 
+  test("Color codec should read hexadecimal colors") {
+    def color(hex: String): Color =
+      readFromString[Trace](s"""{"y": [1], "marker": {"color": "$hex"}}""") match {
+        case s: Scatter => s.marker.flatMap(_.color).collect { case OneOrSeq.One(c) => c }.getOrElse(fail("no color"))
+        case other      => fail(s"Unexpected trace: $other")
+      }
+    assertEquals(color("#fff"), Color.RGB(255, 255, 255))
+    assertEquals(color("#1A2"), Color.RGB(17, 170, 34))
+    assertEquals(color("#11aa22"), Color.RGB(17, 170, 34))
+    assertEquals(color("#11aa2280"), Color.RGBA(17, 170, 34, 128 / 255.0))
+    assertEquals(color("#1a20"), Color.RGBA(17, 170, 34, 0.0))
+    for (invalid <- Seq("#", "#12", "#12345", "#1234567", "#123456789", "#ggg"))
+      assert(Try(color(invalid)).isFailure, invalid)
+  }
+
   test("Color scale codec should read levels written as strings") {
     val expected = Heatmap(Seq(Seq(1.0))).updated(
       colorscale = ColorScale.CustomScale(Seq(0.0 -> Color.RGB(12, 51, 131), 0.5 -> Color.StringColor("red")))
