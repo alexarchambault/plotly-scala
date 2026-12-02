@@ -174,6 +174,22 @@ class CodecsTests extends munit.FunSuite {
     )
   }
 
+  test("Trace codec should read image traces with only a source") {
+    val image = Image().updated(
+      source = "data:image/png;base64,AAAA",
+      hovertemplate = "%{x}",
+      meta = 2,
+      customdata = Seq(1.0, 2.0)
+    )
+    assertEquals(
+      readFromString[Trace](
+        """{"type": "image", "source": "data:image/png;base64,AAAA", "hovertemplate": "%{x}", "meta": 2, "customdata": [1, 2]}"""
+      ),
+      image
+    )
+    roundTrip(image)
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,
