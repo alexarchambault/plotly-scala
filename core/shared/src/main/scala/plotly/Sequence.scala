@@ -6,7 +6,7 @@ import scala.language.implicitConversions
 
 sealed abstract class Sequence extends Product with Serializable
 
-object Sequence extends MutableSequenceImplicitConversions {
+object Sequence extends MutableSequenceImplicitConversions with SequenceJavaTimeConversions {
   final case class Doubles(seq: Seq[Double])            extends Sequence
   final case class NestedDoubles(seq: Seq[Seq[Double]]) extends Sequence
   final case class NestedInts(seq: Seq[Seq[Int]])       extends Sequence
