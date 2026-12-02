@@ -1,8 +1,6 @@
 package plotly
 
 import almond.interpreter.api.{DisplayData, OutputHandler}
-
-import scala.util.Random
 import plotly.internals.RawJson
 import plotly.layout._
 
