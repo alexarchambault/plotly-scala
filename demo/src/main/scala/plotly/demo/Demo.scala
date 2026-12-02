@@ -3,6 +3,7 @@ package plotly.demo
 import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
 import scala.scalajs.js
 import scala.scalajs.js.annotation.{JSExport, JSExportTopLevel}
+import scala.util.{Failure, Success}
 
 import plotly.{Config, Plotly}
 import plotly.layout.Layout
@@ -254,18 +255,27 @@ import scalatags.JsDom.tags2
 
   def copyButton(text: => String, label: String = "Copy") = {
     val btn = button(`class` := "copy-btn", `type` := "button", raw(Icons.copy), span(label)).render
+    def showStatus(status: String, cls: String): Unit = {
+      btn.classList.add(cls)
+      btn.lastElementChild.textContent = status
+      dom.window.setTimeout(
+        { () =>
+          btn.classList.remove(cls)
+          btn.lastElementChild.textContent = label
+        },
+        1600
+      )
+    }
     btn.onclick = { (_: dom.MouseEvent) =>
-      dom.window.navigator.clipboard.writeText(text).toFuture.foreach { _ =>
-        btn.classList.add("copied")
-        btn.lastElementChild.textContent = "Copied!"
-        dom.window.setTimeout(
-          { () =>
-            btn.classList.remove("copied")
-            btn.lastElementChild.textContent = label
-          },
-          1600
-        )
-      }
+      // navigator.clipboard is only available in secure contexts (HTTPS or localhost)
+      val clipboard = dom.window.navigator.asInstanceOf[js.Dynamic].clipboard
+      if (js.isUndefined(clipboard))
+        showStatus("Copy unavailable", "copy-failed")
+      else
+        dom.window.navigator.clipboard.writeText(text).toFuture.onComplete {
+          case Success(_) => showStatus("Copied!", "copied")
+          case Failure(_) => showStatus("Copy failed", "copy-failed")
+        }
     }
     btn
   }
@@ -468,7 +478,12 @@ import scalatags.JsDom.tags2
       }
 
     val plotObserver = new dom.IntersectionObserver(
-      (entries, _) => entries.filter(_.isIntersecting).foreach(entry => render(entry.target.id)),
+      // charts are only rendered once, so they don't need to be observed afterwards
+      (entries, observer) =>
+        entries.filter(_.isIntersecting).foreach { entry =>
+          observer.unobserve(entry.target)
+          render(entry.target.id)
+        },
       new dom.IntersectionObserverInit { rootMargin = "400px 0px" }
     )
     plotsToRender.keys.foreach(divId => plotObserver.observe(dom.document.getElementById(divId)))
