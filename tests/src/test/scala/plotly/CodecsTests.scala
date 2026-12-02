@@ -98,6 +98,18 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(readFromString[Trace]("""{"type": "histogram", "x": [1, 2], "histnorm": "count"}"""), histogram)
   }
 
+  test("Flags codecs should write flags in a deterministic order") {
+    def mode(modes: ScatterMode.Flag*): ujson.Value =
+      ujson.read(writeToString[Trace](Scatter(Seq(1.0)).updated(mode = ScatterMode(modes: _*))))("mode")
+    assertEquals(mode(ScatterMode.Lines, ScatterMode.Text, ScatterMode.Markers), ujson.Str("markers+text+lines"))
+    assertEquals(mode(ScatterMode.Text, ScatterMode.Markers), ujson.Str("markers+text"))
+
+    val allTextInfo = ujson.read(writeToString[Trace](Pie().updated(textinfo = TextInfo(TextInfo.flags.reverse: _*))))(
+      "textinfo"
+    )
+    assertEquals(allTextInfo, ujson.Str(TextInfo.flags.map(_.label).mkString("+")))
+  }
+
   test("Trace codec should round-trip pie traces") {
     val pie = Pie(Seq(19.0, 26.0, 55.0), Seq("Residential", "Non-Residential", "Utility")).updated(
       hole = 0.4,

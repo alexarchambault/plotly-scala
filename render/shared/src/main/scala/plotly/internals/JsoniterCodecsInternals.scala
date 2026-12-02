@@ -115,15 +115,19 @@ object JsoniterCodecsInternals {
       def nullValue: Double = Double.NaN
     }
 
+  // allFlags: all the flags, in the order they're written in
   private def flagCodec[T, F](
       type0: String,
       flags: T => Set[F],
       label: F => String,
+      allFlags: Seq[F],
       map: Map[String, F],
       build: Set[F] => T
-  ): JsonValueCodec[T] =
+  ): JsonValueCodec[T] = {
+    // the iteration order of sets is unspecified, so the flags are sorted, so that the output is deterministic
+    lazy val order = allFlags.zipWithIndex.toMap
     stringCodec[T] { t =>
-      flags(t).toSeq match {
+      flags(t).toSeq.sortBy(order.getOrElse(_, Int.MaxValue)) match {
         case Seq()    => "none"
         case nonEmpty => nonEmpty.map(label).mkString("+")
       }
@@ -137,6 +141,7 @@ object JsoniterCodecsInternals {
             .toSet
         )
     }
+  }
 
   // aliases: other values that are read (but never written), like legacy ones
   private def enumCodec[T](label: T => String, aliases: (String, T)*)(implicit
@@ -341,10 +346,17 @@ object JsoniterCodecsInternals {
     }
 
   implicit val scatterModeCodec: JsonValueCodec[ScatterMode] =
-    flagCodec[ScatterMode, ScatterMode.Flag]("scatter mode", _.flags, _.label, ScatterMode.flagMap, ScatterMode(_))
+    flagCodec[ScatterMode, ScatterMode.Flag](
+      "scatter mode",
+      _.flags,
+      _.label,
+      ScatterMode.flags,
+      ScatterMode.flagMap,
+      ScatterMode(_)
+    )
 
   implicit val textInfoCodec: JsonValueCodec[TextInfo] =
-    flagCodec[TextInfo, TextInfo.Flag]("text info", _.flags, _.label, TextInfo.flagMap, TextInfo(_))
+    flagCodec[TextInfo, TextInfo.Flag]("text info", _.flags, _.label, TextInfo.flags, TextInfo.flagMap, TextInfo(_))
 
   implicit val localDateTimeCodec: JsonValueCodec[LocalDateTime] =
     stringCodec[LocalDateTime](_.toString) { (s, in) =>
