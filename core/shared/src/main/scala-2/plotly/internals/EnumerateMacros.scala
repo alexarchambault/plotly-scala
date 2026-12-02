@@ -13,6 +13,12 @@ class EnumerateMacros(val c: blackbox.Context) {
   // Returns a tree of type Seq[tpe], listing all the values of tpe
   private def values(tpe: Type): Tree = {
     val sym = tpe.typeSymbol
+    // Completes the symbol, so that its flags (sealed, abstract, …) and its known subclasses are
+    // available. Without this, on Scala 2.12, the type of a constructor parameter, like
+    // AxisReference in Ref.Axis, may not look sealed yet.
+    sym.info
+    if (sym.isClass)
+      sym.asClass.knownDirectSubclasses.foreach(_.info)
     if (tpe =:= definitions.BooleanTpe)
       q"_root_.scala.collection.immutable.Seq(true, false)"
     else if (sym.isModuleClass)
