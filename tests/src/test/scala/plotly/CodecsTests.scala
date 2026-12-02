@@ -464,7 +464,8 @@ class CodecsTests extends munit.FunSuite {
     )
     roundTrip(Scatter(Seq(1.0)).updated(error_y = Error.Percent(10.0).updated(valueminus = 5.0, traceref = 0)))
     roundTrip(
-      Scatter(Seq(1.0)).updated(error_y = Error.Constant(1.0).updated(symmetric = false, valueminus = 0.5))
+      Scatter(Seq(1.0))
+        .updated(error_y = Error.Constant(1.0).updated(symmetric = false, valueminus = 0.5, color = Color.RGB(1, 2, 3)))
     )
     val json = writeToString[Trace](Scatter(Seq(1.0)).updated(error_y = Error.Sqrt()))
     assertEquals(ujson.read(json)("error_y")("type"), ujson.Str("sqrt"))

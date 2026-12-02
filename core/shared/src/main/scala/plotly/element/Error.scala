@@ -59,7 +59,7 @@ object Error {
     deprecatedSettersSince = "0.8.6"
   ) final case class Constant(
       value: Double,
-      color: Option[String] = None,
+      color: Option[Color] = None,
       thickness: Option[Double] = None,
       width: Option[Double] = None,
       @since("0.8.6")
