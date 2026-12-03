@@ -105,6 +105,13 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(readFromString[Trace](json), scatter)
   }
 
+  test("Trace codec should read single HoverInfo elements back as themselves") {
+    val scatter = Scatter(Seq(1.0)).updated(hoverinfo = HoverInfo.X)
+    val json    = writeToString[Trace](scatter)
+    assertEquals(ujson.read(json).obj.get("hoverinfo"), Some(ujson.Str("x")))
+    assertEquals(readFromString[Trace](json), scatter)
+  }
+
   test("HistNorm codec should write HistNorm.Count as an empty string, and read legacy count values") {
     val histogram = Histogram(Seq(1.0, 2.0)).updated(histnorm = HistNorm.Count)
     val json      = writeToString[Trace](histogram)

@@ -381,7 +381,12 @@ object JsoniterCodecsInternals {
         if (results.exists(_.isLeft))
           in.decodeError(s"Unrecognized hover info elements: ${results.flatMap(_.left.toSeq).mkString(", ")}")
         else
-          HoverInfo(results.flatMap(_.toSeq).toIndexedSeq: _*)
+          results.flatMap(_.toSeq) match {
+            // single elements, like HoverInfo.X, are read back as themselves, rather than as
+            // combinations of one element (that aren't equal to them)
+            case Array(single) => single
+            case elements      => HoverInfo(elements.toIndexedSeq: _*)
+          }
     }
 
   implicit val scatterModeCodec: JsonValueCodec[ScatterMode] =
