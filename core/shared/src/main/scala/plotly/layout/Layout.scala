@@ -58,7 +58,7 @@ import plotly.element._
     waterfallmode: Option[BoxMode] = None,
     waterfallgap: Option[Double] = None,
     waterfallgroupgap: Option[Double] = None,
-    funnelmode: Option[BarMode] = None,
+    funnelmode: Option[FunnelMode] = None,
     funnelgap: Option[Double] = None,
     funnelgroupgap: Option[Double] = None,
     funnelareacolorway: Option[Seq[Color]] = None,

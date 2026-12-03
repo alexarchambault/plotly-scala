@@ -362,7 +362,7 @@ class CodecsTests extends munit.FunSuite {
       polar = Polar().updated(
         sector = Seq(0.0, 180.0),
         gridshape = PolarGridShape.Linear,
-        barmode = BarMode.Overlay,
+        barmode = PolarBarMode.Overlay,
         radialaxis = RadialAxis().updated(range = (0.0, 5.0), angle = 45.0, side = RotationDirection.Clockwise),
         angularaxis = AngularAxis().updated(
           direction = RotationDirection.Clockwise,

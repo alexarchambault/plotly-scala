@@ -175,6 +175,8 @@ object JsoniterCodecsInternals {
   implicit val axisReferenceCodec: JsonValueCodec[AxisReference] = enumCodec[AxisReference](_.label)
   implicit val axisTypeCodec: JsonValueCodec[AxisType]           = enumCodec[AxisType](_.label)
   implicit val barModeCodec: JsonValueCodec[BarMode]             = enumCodec[BarMode](_.label)
+  implicit val funnelModeCodec: JsonValueCodec[FunnelMode]       = enumCodec[FunnelMode](_.label)
+  implicit val polarBarModeCodec: JsonValueCodec[PolarBarMode]   = enumCodec[PolarBarMode](_.label)
   implicit val boxModeCodec: JsonValueCodec[BoxMode]             = enumCodec[BoxMode](_.label)
   implicit val dashCodec: JsonValueCodec[Dash]                   = enumCodec[Dash](_.label)
   implicit val fillCodec: JsonValueCodec[Fill]                   = enumCodec[Fill](_.label)

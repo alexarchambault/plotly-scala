@@ -30,7 +30,7 @@ object StackedFunnel extends DemoChart {
 
   val layout = Layout().updated(
     title = "Sales Funnel by Channel",
-    funnelmode = BarMode.Stack,
+    funnelmode = FunnelMode.Stack,
     margin = Margin(100, 20, 90, 40)
   )
 

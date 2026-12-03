@@ -23,6 +23,6 @@ import plotly.element._
     angularaxis: Option[AngularAxis] = None,
     gridshape: Option[PolarGridShape] = None,
     // how the bars of barpolar traces are drawn: stacked or overlaid
-    barmode: Option[BarMode] = None,
+    barmode: Option[PolarBarMode] = None,
     bargap: Option[Double] = None
 )

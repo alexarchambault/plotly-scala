@@ -32,7 +32,7 @@ object WindRose extends DemoChart {
   val layout = Layout().updated(
     title = "Wind Directions and Speeds",
     polar = Polar().updated(
-      barmode = BarMode.Stack,
+      barmode = PolarBarMode.Stack,
       bargap = 0.05,
       radialaxis = RadialAxis().updated(ticksuffix = "%", angle = 45.0),
       angularaxis = AngularAxis().updated(direction = RotationDirection.Clockwise)

@@ -314,11 +314,18 @@ class SchemaTests extends munit.FunSuite {
     )
   }
 
-  test("Funnel modes should be bar modes") {
-    val fromSchema = SchemaTests.schema("traces")("funnel")("layoutAttributes")("funnelmode")("values").arr.map(_.str)
-    val fromLib    = Enumerate[plotly.layout.BarMode].apply().map(_.label).toSet
-    val missing    = fromSchema.filterNot(fromLib).toVector.sorted
-    assert(missing.isEmpty, s"Missing in lib: ${missing.mkString(", ")}")
+  test("Funnel modes should be exhaustive") {
+    compareValues(
+      SchemaTests.schema("traces")("funnel")("layoutAttributes")("funnelmode")("values").arr.map(_.str).toSet,
+      Enumerate[plotly.layout.FunnelMode].apply().map(_.label).toSet
+    )
+  }
+
+  test("Polar bar modes should be exhaustive") {
+    compareValues(
+      SchemaTests.schema("traces")("barpolar")("layoutAttributes")("barmode")("values").arr.map(_.str).toSet,
+      Enumerate[plotly.layout.PolarBarMode].apply().map(_.label).toSet
+    )
   }
 
   test("Polar enums should be exhaustive") {
