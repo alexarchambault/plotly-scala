@@ -29,7 +29,7 @@ object Versions {
   // a snapshot, for the nullOptionBuilderMethodName and nullOptionCopyMethodName @data arguments
   def dataClass     = "0.3.2-SNAPSHOT"
   def plotlyJs      = "4.1.0"
-  def jsoniterScala = "2.43.0"
+  def jsoniterScala = "2.45.0"
 
   // Used by the dev.* commands
   // almond version of the dev.jupyterCmd kernels: a snapshot, for the new notebook coursier logger
