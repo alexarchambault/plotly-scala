@@ -1,4 +1,4 @@
-//| mill-version: 1.4.0
+//| mill-version: 1.4.1
 //| mill-jvm-version: 17
 //| # the jsoniter-scala codec derivations need a large stack when compiled
 //| mill-jvm-opts: ["-Xss8m"]
