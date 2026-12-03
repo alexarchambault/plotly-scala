@@ -260,27 +260,34 @@ object Plotly {
 
   private def openFileInBrowser(f: File): Unit = {
     val path = f.getAbsolutePath
-    // Locale.ROOT, so that "LINUX" doesn't become "lınux" with a Turkish locale, for example
-    val cmdOpt = sys.props.get("os.name").map(_.toLowerCase(Locale.ROOT)) match {
-      case Some(mac) if mac.startsWith("mac") =>
-        Some(Seq("open", path))
-      case Some(win) if win.startsWith("windows") =>
-        // the empty argument is the title of the window, that start expects before
-        // the (quoted, if it contains spaces) path
-        Some(Seq("cmd", "/c", "start", "\"\"", path))
-      case Some(lin) if lin.contains("linux") || lin.contains("bsd") =>
-        Some(Seq("xdg-open", path))
-      case _ =>
-        None
+
+    lazy val desktopOpt =
+      if (Desktop.isDesktopSupported) Some(Desktop.getDesktop).filter(_.isSupported(Desktop.Action.BROWSE))
+      else None
+
+    def run(cmd: Seq[String]): Unit = {
+      val exitCode = sys.process.Process(cmd).!
+      if (exitCode != 0)
+        Console.err.println(s"Opening $path failed (${cmd.mkString(" ")} exited with code $exitCode)")
     }
 
-    cmdOpt match {
-      case Some(cmd) =>
-        sys.process.Process(cmd).!
-      case None =>
-        val desktopOpt =
-          if (Desktop.isDesktopSupported) Some(Desktop.getDesktop).filter(_.isSupported(Desktop.Action.BROWSE))
-          else None
+    // Locale.ROOT, so that "LINUX" doesn't become "lınux" with a Turkish locale, for example
+    sys.props.get("os.name").map(_.toLowerCase(Locale.ROOT)) match {
+      case Some(mac) if mac.startsWith("mac") =>
+        run(Seq("open", path))
+      case Some(win) if win.startsWith("windows") =>
+        desktopOpt match {
+          // cmd is only a fallback, as it interprets characters like & or ^ in paths
+          case Some(desktop) =>
+            desktop.browse(f.toURI)
+          case None =>
+            // the empty argument is the title of the window, that start expects before
+            // the (quoted, if it contains spaces) path
+            run(Seq("cmd", "/c", "start", "\"\"", path))
+        }
+      case Some(lin) if lin.contains("linux") || lin.contains("bsd") =>
+        run(Seq("xdg-open", path))
+      case _ =>
         desktopOpt match {
           case Some(desktop) =>
             desktop.browse(f.toURI)
