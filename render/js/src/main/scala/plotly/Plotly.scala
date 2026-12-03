@@ -100,7 +100,7 @@ object Plotly {
     else res.asInstanceOf[js.Array[js.Dynamic]].toSeq
   }
 
-  @deprecated("Use the overload without config, that returns the issues found by plotly.js", "0.8.6")
+  @deprecated("Use the overload without config, that returns the issues found by plotly.js", "0.9.0")
   def validate(data: Seq[Trace], layout: Layout, config: Config): Unit =
     validate(data, layout)
 

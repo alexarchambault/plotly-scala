@@ -8,10 +8,10 @@ import dataclass.{data, since}
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Cumulative(
     enabled: Boolean,
-    @since("0.8.6")
+    @since("0.9.0")
     direction: Option[CumulativeDirection] = None,
     currentbin: Option[CurrentBin] = None
 )

@@ -13,7 +13,7 @@ import plotly.layout.Font
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class PathBar(
     visible: Option[Boolean] = None,
     // top or bottom

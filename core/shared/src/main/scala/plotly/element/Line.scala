@@ -9,7 +9,7 @@ import dataclass.{data, since}
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Line(
     shape: Option[LineShape] = None,
     color: Option[OneOrSeq[Color]] = None,
@@ -18,7 +18,7 @@ import dataclass.{data, since}
     outliercolor: Option[Color] = None,
     outlierwidth: Option[Double] = None,
     // smoothing of the contour lines of contour traces
-    @since("0.8.6")
+    @since("0.9.0")
     smoothing: Option[Double] = None,
     // the color scale the numeric colors are mapped with, and its bounds (scatter3d traces)
     colorscale: Option[ColorScale] = None,

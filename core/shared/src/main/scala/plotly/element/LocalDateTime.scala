@@ -5,7 +5,7 @@ import dataclass.{data, since}
 @data(
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use copy instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class LocalDateTime(
     year: Int,
     month: Int,
@@ -14,7 +14,7 @@ import dataclass.{data, since}
     minute: Int,
     second: Int,
     // fraction of second, in nanoseconds
-    @since("0.8.6")
+    @since("0.9.0")
     nano: Int = 0
 ) {
   // years are written with at least 4 digits, like plotly.js expects, and fractions of seconds

@@ -9,7 +9,7 @@ object BoxMean {
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Bool(value: Boolean)          extends BoxMean
   sealed abstract class Labeled(val label: String) extends BoxMean
 

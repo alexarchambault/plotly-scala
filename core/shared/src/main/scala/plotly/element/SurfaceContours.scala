@@ -10,7 +10,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class SurfaceContours(
     x: Option[SurfaceContour] = None,
     y: Option[SurfaceContour] = None,
@@ -24,7 +24,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class SurfaceContour(
     show: Option[Boolean] = None,
     start: Option[Double] = None,
@@ -49,7 +49,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Projection(
     x: Option[Boolean] = None,
     y: Option[Boolean] = None,

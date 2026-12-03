@@ -9,7 +9,7 @@ object AxisAnchor {
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Reference(axisReference: AxisReference) extends AxisAnchor(axisReference.label)
   case object Free                                           extends AxisAnchor("free")
 

@@ -10,7 +10,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Lighting(
     ambient: Option[Double] = None,
     diffuse: Option[Double] = None,
@@ -26,7 +26,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class LightPosition(
     x: Option[Double] = None,
     y: Option[Double] = None,

@@ -12,14 +12,14 @@ object Error {
     nullOptionCopyMethodName = "updated",
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use updated instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Data(
       array: Seq[Double],
       @since
       visible: Option[Boolean] = None,
       symmetric: Option[Boolean] = None,
       arrayminus: Option[Seq[Double]] = None,
-      @since("0.8.6")
+      @since("0.9.0")
       color: Option[Color] = None,
       thickness: Option[Double] = None,
       width: Option[Double] = None,
@@ -34,14 +34,14 @@ object Error {
     nullOptionCopyMethodName = "updated",
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use updated instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Percent(
       value: Double,
       @since
       visible: Option[Boolean] = None,
       symmetric: Option[Boolean] = None,
       valueminus: Option[Double] = None,
-      @since("0.8.6")
+      @since("0.9.0")
       color: Option[Color] = None,
       thickness: Option[Double] = None,
       width: Option[Double] = None,
@@ -56,13 +56,13 @@ object Error {
     nullOptionCopyMethodName = "updated",
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use updated instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Constant(
       value: Double,
       color: Option[Color] = None,
       thickness: Option[Double] = None,
       width: Option[Double] = None,
-      @since("0.8.6")
+      @since("0.9.0")
       visible: Option[Boolean] = None,
       symmetric: Option[Boolean] = None,
       valueminus: Option[Double] = None,
@@ -78,7 +78,7 @@ object Error {
     nullOptionCopyMethodName = "updated",
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use updated instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Sqrt(
       visible: Option[Boolean] = None,
       color: Option[Color] = None,
