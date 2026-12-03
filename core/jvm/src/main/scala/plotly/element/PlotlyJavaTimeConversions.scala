@@ -14,7 +14,8 @@ trait PlotlyJavaTimeConversions {
       javaLocalDateTime.getDayOfMonth,
       javaLocalDateTime.getHour,
       javaLocalDateTime.getMinute,
-      javaLocalDateTime.getSecond
+      javaLocalDateTime.getSecond,
+      javaLocalDateTime.getNano
     )
 
   implicit def fromJavaInstant(javaInstant: Instant): PlotlyLocalDateTime =

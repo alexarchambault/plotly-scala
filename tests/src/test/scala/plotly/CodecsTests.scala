@@ -52,6 +52,21 @@ class CodecsTests extends munit.FunSuite {
     roundTrip(Heatmap().updated(z = Seq(Seq(1.0, 2.0), Seq(3.0, 4.0))))
   }
 
+  test("Sequence codec should read nested sequences starting with empty ones") {
+    assertEquals(
+      readFromString[Trace]("""{"type": "bar", "x": [[], ["a", "b"]], "y": [1, 2]}"""),
+      Bar(Sequence.NestedStrings(Seq(Seq(), Seq("a", "b"))), Seq(1.0, 2.0))
+    )
+    assertEquals(
+      readFromString[Trace]("""{"type": "heatmap", "z": [[], [], [1, 2]]}"""),
+      Heatmap(Seq(Seq(), Seq(), Seq(1.0, 2.0)))
+    )
+    assertEquals(
+      readFromString[Trace]("""{"type": "heatmap", "z": [[], []]}"""),
+      Heatmap(Seq(Seq.empty[Double], Seq.empty[Double]))
+    )
+  }
+
   test("Trace codec should round-trip enums, flags, colors and unions") {
     roundTrip(
       Scatter(Seq(1.0, 2.0)).updated(
@@ -81,6 +96,98 @@ class CodecsTests extends munit.FunSuite {
     val json = writeToString[Trace](bar)
     assertEquals(ujson.read(json).obj.get("hoverinfo"), Some(ujson.Str("percent root+label")))
     assertEquals(readFromString[Trace](json), bar)
+  }
+
+  test("Trace codec should read and write HoverInfo.None as none") {
+    val scatter = Scatter(Seq(1.0)).updated(hoverinfo = HoverInfo.None)
+    val json    = writeToString[Trace](scatter)
+    assertEquals(ujson.read(json).obj.get("hoverinfo"), Some(ujson.Str("none")))
+    assertEquals(readFromString[Trace](json), scatter)
+  }
+
+  test("HistNorm codec should write HistNorm.Count as an empty string, and read legacy count values") {
+    val histogram = Histogram(Seq(1.0, 2.0)).updated(histnorm = HistNorm.Count)
+    val json      = writeToString[Trace](histogram)
+    assertEquals(ujson.read(json).obj.get("histnorm"), Some(ujson.Str("")))
+    assertEquals(readFromString[Trace](json), histogram)
+    assertEquals(readFromString[Trace]("""{"type": "histogram", "x": [1, 2], "histnorm": "count"}"""), histogram)
+  }
+
+  test("Flags codecs should write flags in a deterministic order") {
+    def mode(modes: ScatterMode.Flag*): ujson.Value =
+      ujson.read(writeToString[Trace](Scatter(Seq(1.0)).updated(mode = ScatterMode(modes: _*))))("mode")
+    assertEquals(mode(ScatterMode.Lines, ScatterMode.Text, ScatterMode.Markers), ujson.Str("markers+text+lines"))
+    assertEquals(mode(ScatterMode.Text, ScatterMode.Markers), ujson.Str("markers+text"))
+
+    val allTextInfo = ujson.read(writeToString[Trace](Pie().updated(textinfo = TextInfo(TextInfo.flags.reverse: _*))))(
+      "textinfo"
+    )
+    assertEquals(allTextInfo, ujson.Str(TextInfo.flags.map(_.label).mkString("+")))
+  }
+
+  test("Axis anchor codec should round-trip y") {
+    val layout = Layout().updated(yaxis2 = Axis().updated(anchor = AxisAnchor.Reference(AxisReference.Y)))
+    assertEquals(readFromString[Layout](writeToString(layout)), layout)
+    assertEquals(layout, Layout().updated(yaxis2 = Axis().updated(anchor = AxisAnchor.Y)))
+  }
+
+  test("Hover mode codec should read and write false as a boolean") {
+    val layout = Layout().updated(hovermode = HoverMode.False)
+    val json   = writeToString(layout)
+    assertEquals(ujson.read(json)("hovermode"), ujson.False)
+    assertEquals(readFromString[Layout](json), layout)
+    val unified = Layout().updated(hovermode = HoverMode.XUnified)
+    assertEquals(ujson.read(writeToString(unified))("hovermode"), ujson.Str("x unified"))
+    assertEquals(readFromString[Layout](writeToString(unified)), unified)
+    assert(Try(readFromString[Layout]("""{"hovermode": "false"}""")).isFailure)
+  }
+
+  test("Shape codec should accept numbers and strings as coordinates") {
+    val layout = Layout().updated(
+      shapes = Seq(Shape().updated(x0 = 1.5, x1 = "2020-01-02", y0 = "a", y1 = 2))
+    )
+    assertEquals(readFromString[Layout](writeToString(layout)), layout)
+  }
+
+  test("Trace codec should round-trip the axes of histograms") {
+    roundTrip(Histogram(Seq(1.0, 2.0)).updated(xaxis = AxisReference.X2, yaxis = AxisReference.Y2))
+  }
+
+  test("Trace codec should read partially specified bins, and text fonts without family") {
+    assertEquals(
+      readFromString[Trace](
+        """{"type": "histogram", "x": [1, 2], "xbins": {"size": 1}, "ybins": {"start": "2020-01-01", "size": "M1"}}"""
+      ),
+      Histogram(Seq(1.0, 2.0))
+        .updated(xbins = Bins().updated(size = 1), ybins = Bins().updated(start = "2020-01-01", size = "M1"))
+    )
+    assertEquals(
+      readFromString[Trace]("""{"y": [1], "textfont": {"size": 14}}"""),
+      Scatter(Seq(1.0)).updated(textfont = TextFont().updated(size = 14.0))
+    )
+  }
+
+  test("Trace codec should read bar traces without x or y, and with a single text") {
+    assertEquals(
+      readFromString[Trace]("""{"type": "bar", "y": [1, 2], "x0": 1, "dx": 2, "text": "hi"}"""),
+      Bar().updated(y = Seq(1.0, 2.0), x0 = 1, dx = 2.0, text = "hi")
+    )
+  }
+
+  test("Trace codec should read image traces with only a source") {
+    val image = Image().updated(
+      source = "data:image/png;base64,AAAA",
+      hovertemplate = "%{x}",
+      meta = 2,
+      customdata = Seq(1.0, 2.0)
+    )
+    assertEquals(
+      readFromString[Trace](
+        """{"type": "image", "source": "data:image/png;base64,AAAA", "hovertemplate": "%{x}", "meta": 2, "customdata": [1, 2]}"""
+      ),
+      image
+    )
+    roundTrip(image)
   }
 
   test("Trace codec should round-trip pie traces") {
@@ -398,7 +505,8 @@ class CodecsTests extends munit.FunSuite {
     )
     roundTrip(Scatter(Seq(1.0)).updated(error_y = Error.Percent(10.0).updated(valueminus = 5.0, traceref = 0)))
     roundTrip(
-      Scatter(Seq(1.0)).updated(error_y = Error.Constant(1.0).updated(symmetric = false, valueminus = 0.5))
+      Scatter(Seq(1.0))
+        .updated(error_y = Error.Constant(1.0).updated(symmetric = false, valueminus = 0.5, color = Color.RGB(1, 2, 3)))
     )
     val json = writeToString[Trace](Scatter(Seq(1.0)).updated(error_y = Error.Sqrt()))
     assertEquals(ujson.read(json)("error_y")("type"), ujson.Str("sqrt"))
@@ -456,6 +564,16 @@ class CodecsTests extends munit.FunSuite {
     )
     roundTrip(Image(Seq(Seq(Seq(1.0, 2.0, 3.0)))).updated(zsmooth = ZSmooth.Fast))
     roundTrip(Candlestick().updated(whiskerwidth = 0.2, name = "candles"))
+    roundTrip(
+      Candlestick().updated(
+        increasing = DirectionStyle().updated(
+          fillcolor = Color.StringColor("green"),
+          line = Line().updated(color = Color.StringColor("darkgreen"), width = 2.0)
+        ),
+        decreasing = DirectionStyle().updated(fillcolor = Color.StringColor("red")),
+        line = Line().updated(width = 1.5)
+      )
+    )
   }
 
   test("Trace codec should round-trip surface attributes") {
@@ -557,6 +675,21 @@ class CodecsTests extends munit.FunSuite {
         Scatter(Seq(1.0)).updated(marker = Marker().updated(color = Color.StringColor(name)))
       )
     assert(Try(readFromString[Trace]("""{"y": [1], "marker": {"color": "notacolor"}}""")).isFailure)
+  }
+
+  test("Color codec should read hexadecimal colors") {
+    def color(hex: String): Color =
+      readFromString[Trace](s"""{"y": [1], "marker": {"color": "$hex"}}""") match {
+        case s: Scatter => s.marker.flatMap(_.color).collect { case OneOrSeq.One(c) => c }.getOrElse(fail("no color"))
+        case other      => fail(s"Unexpected trace: $other")
+      }
+    assertEquals(color("#fff"), Color.RGB(255, 255, 255))
+    assertEquals(color("#1A2"), Color.RGB(17, 170, 34))
+    assertEquals(color("#11aa22"), Color.RGB(17, 170, 34))
+    assertEquals(color("#11aa2280"), Color.RGBA(17, 170, 34, 128 / 255.0))
+    assertEquals(color("#1a20"), Color.RGBA(17, 170, 34, 0.0))
+    for (invalid <- Seq("#", "#12", "#12345", "#1234567", "#123456789", "#ggg"))
+      assert(Try(color(invalid)).isFailure, invalid)
   }
 
   test("Color scale codec should read levels written as strings") {

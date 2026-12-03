@@ -12,7 +12,7 @@ import plotly.element._
   deprecatedSettersMessage = "Use updated instead",
   deprecatedSettersSince = "0.8.6"
 ) final case class Font(
-    size: Option[Int] = None,
+    size: Option[Double] = None,
     family: Option[String] = None,
     color: Option[Color] = None,
     @since("0.8.6")
@@ -26,13 +26,13 @@ import plotly.element._
 
 object Font {
 
-  def apply(size: Int, family: String, color: Color): Font =
+  def apply(size: Double, family: String, color: Color): Font =
     Font(Some(size), Some(family), Some(color))
 
-  def apply(size: Int, family: String): Font =
+  def apply(size: Double, family: String): Font =
     Font(Some(size), Some(family), None)
 
-  def apply(size: Int): Font =
+  def apply(size: Double): Font =
     Font(Some(size), None, None)
 
   def apply(color: Color): Font =

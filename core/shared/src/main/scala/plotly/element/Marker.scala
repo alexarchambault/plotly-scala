@@ -11,7 +11,7 @@ import dataclass.{data, since}
   deprecatedSettersMessage = "Use updated instead",
   deprecatedSettersSince = "0.8.6"
 ) final case class Marker(
-    size: Option[OneOrSeq[Int]] = None,
+    size: Option[OneOrSeq[Double]] = None,
     color: Option[OneOrSeq[Color]] = None,
     opacity: Option[OneOrSeq[Double]] = None,
     line: Option[Line] = None,

@@ -1,12 +1,15 @@
 package plotly
 
+import java.awt.Desktop
 import java.io.{ByteArrayOutputStream, File, InputStream}
+import java.util.Locale
 
 import plotly.Codecs._
 import plotly.layout._
-import java.nio.file.Files
+import java.nio.charset.StandardCharsets
+import java.nio.file.{FileAlreadyExistsException, Files, StandardOpenOption}
 
-import com.github.plokhotnyuk.jsoniter_scala.core.writeToString
+import com.github.plokhotnyuk.jsoniter_scala.core.{writeToString, JsonValueCodec}
 import plotly.internals.{Properties, RawJson}
 
 import scala.annotation.tailrec
@@ -16,9 +19,30 @@ object Plotly {
   def jsonSnippet(data: Seq[Trace], layout: Layout, config: Config): String =
     s"""{"data":${writeToString(data)},"layout":${writeToString(layout)},"config":${writeToString(config)}}"""
 
-  // JavaScript string literal for s
-  private def jsString(s: String): String =
-    "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
+  // JavaScript string literal for s, that can be put in an HTML script element as is
+  private def jsString(s: String): String = {
+    val b = new StringBuilder
+    b += '\''
+    s.foreach {
+      case '\\' => b ++= "\\\\"
+      case '\'' => b ++= "\\'"
+      case '\n' => b ++= "\\n"
+      case '\r' => b ++= "\\r"
+      // prevents things like "</script>" from closing the script element
+      case '<' => b ++= "\\u003c"
+      // line terminators in JavaScript, before ES2019
+      case c if c == 0x2028 || c == 0x2029 =>
+        b ++= "\\u"
+        b ++= Integer.toHexString(c)
+      case c => b += c
+    }
+    b += '\''
+    b.result()
+  }
+
+  // JSON of value, that can be put in an HTML script element as is
+  private def scriptJson[T: JsonValueCodec](value: T): String =
+    RawJson.escapeForScript(writeToString(value))
 
   def jsSnippet(div: String, data: Seq[Trace], layout: Layout, config: Config): String = {
 
@@ -28,7 +52,7 @@ object Plotly {
 
     for ((d, idx) <- data.zipWithIndex) {
       b ++= s"  var data$idx = "
-      b ++= writeToString(d)
+      b ++= scriptJson(d)
       b ++= ";\n"
     }
 
@@ -36,9 +60,9 @@ object Plotly {
     b ++= data.indices.map(idx => s"data$idx").mkString("var data = [", ", ", "];")
     b ++= "\n"
     b ++= "  var layout = "
-    b ++= writeToString(layout)
-    b ++= ";\n var config = "
-    b ++= writeToString(config)
+    b ++= scriptJson(layout)
+    b ++= ";\n  var config = "
+    b ++= scriptJson(config)
     b ++= ";\n\n  Plotly.newPlot("
     b ++= jsString(div)
     b ++= ", data, layout, config);\n"
@@ -57,12 +81,16 @@ object Plotly {
     */
   def jsSnippetFromJson(div: String, figure: String): String = {
     RawJson.checkFigure(figure)
+    jsSnippetFromCheckedJson(div, figure)
+  }
+
+  // Like jsSnippetFromJson, for figures that RawJson.checkFigure already checked
+  private[plotly] def jsSnippetFromCheckedJson(div: String, figure: String): String =
     s"""(function () {
        |  var figure = ${RawJson.escapeForScript(figure)};
        |
        |  Plotly.newPlot(${jsString(div)}, figure);
        |})();""".stripMargin
-  }
 
   private def readFully(is: InputStream): Array[Byte] = {
     val buffer = new ByteArrayOutputStream()
@@ -154,37 +182,24 @@ object Plotly {
 
     val f0 = new File(path)
 
-    val f =
-      if (addSuffixIfExists) {
-        lazy val name = f0.getName
-        lazy val idx  = name.lastIndexOf('.')
+    lazy val name = f0.getName
+    lazy val idx  = name.lastIndexOf('.')
 
-        lazy val (prefix, suffixOpt) =
-          if (idx < 0)
-            (name, None)
-          else
-            (name.take(idx), Some(name.drop(idx + 1)))
-
-        def nameWithIndex(idx: Int) =
-          s"$prefix-$idx${suffixOpt.fold("")("." + _)}"
-
-        @tailrec
-        def nonExisting(counter: Option[Int]): File = {
-          val f = counter.fold(f0) { n =>
-            new File(f0.getParentFile, nameWithIndex(n))
-          }
-
-          if (f.exists())
-            nonExisting(counter.fold(Some(1))(n => Some(n + 1)))
-          else
-            f
-        }
-
-        nonExisting(None)
-      } else if (f0.exists())
-        throw new Exception(s"$f0 already exists")
+    lazy val (prefix, suffixOpt) =
+      if (idx < 0)
+        (name, None)
       else
-        f0
+        (name.take(idx), Some(name.drop(idx + 1)))
+
+    def nameWithIndex(idx: Int) =
+      s"$prefix-$idx${suffixOpt.fold("")("." + _)}"
+
+    // the files we try to write, in order
+    def candidates: Iterator[File] =
+      if (addSuffixIfExists)
+        Iterator.single(f0) ++ Iterator.from(1).map(n => new File(f0.getParentFile, nameWithIndex(n)))
+      else
+        Iterator.single(f0)
 
     val plotlyHeader =
       if (useCdn)
@@ -211,32 +226,95 @@ object Plotly {
          |</html>
        """.stripMargin
 
-    Files.write(f.toPath, html.getBytes("UTF-8"))
+    val content = html.getBytes(StandardCharsets.UTF_8)
 
-    if (openInBrowser) {
-      val cmdOpt = sys.props.get("os.name").map(_.toLowerCase) match {
-        case Some("mac os x") =>
-          Some(Seq("open", f.getAbsolutePath))
-        case Some(win) if win.startsWith("windows") =>
-          Some(Seq("cmd", s"start ${f.getAbsolutePath}"))
-        case Some(lin) if lin.indexOf("linux") >= 0 =>
-          Some(Seq("xdg-open", f.getAbsolutePath))
-        case other =>
-          None
-      }
+    for (dir <- Option(f0.getAbsoluteFile.getParentFile))
+      Files.createDirectories(dir.toPath)
 
-      cmdOpt match {
-        case Some(cmd) =>
-          sys.process.Process(cmd).!
-        case None =>
-          Console.err.println(s"Don't know how to open ${f.getAbsolutePath}")
-      }
+    // CREATE_NEW, so that we never overwrite a file, even one created concurrently
+    // after we checked if it existed
+    @tailrec
+    def write(it: Iterator[File]): File = {
+      val f       = it.next()
+      val written =
+        try {
+          Files.write(f.toPath, content, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+          true
+        } catch {
+          case _: FileAlreadyExistsException if it.hasNext =>
+            false
+          case _: FileAlreadyExistsException =>
+            throw new Exception(s"$f already exists")
+        }
+      if (written) f
+      else write(it)
     }
+
+    val f = write(candidates)
+
+    if (openInBrowser)
+      openFileInBrowser(f)
 
     f
   }
 
+  private def openFileInBrowser(f: File): Unit = {
+    val path = f.getAbsolutePath
+    // Locale.ROOT, so that "LINUX" doesn't become "lınux" with a Turkish locale, for example
+    val cmdOpt = sys.props.get("os.name").map(_.toLowerCase(Locale.ROOT)) match {
+      case Some(mac) if mac.startsWith("mac") =>
+        Some(Seq("open", path))
+      case Some(win) if win.startsWith("windows") =>
+        // the empty argument is the title of the window, that start expects before
+        // the (quoted, if it contains spaces) path
+        Some(Seq("cmd", "/c", "start", "\"\"", path))
+      case Some(lin) if lin.contains("linux") || lin.contains("bsd") =>
+        Some(Seq("xdg-open", path))
+      case _ =>
+        None
+    }
+
+    cmdOpt match {
+      case Some(cmd) =>
+        sys.process.Process(cmd).!
+      case None =>
+        val desktopOpt =
+          if (Desktop.isDesktopSupported) Some(Desktop.getDesktop).filter(_.isSupported(Desktop.Action.BROWSE))
+          else None
+        desktopOpt match {
+          case Some(desktop) =>
+            desktop.browse(f.toURI)
+          case None =>
+            Console.err.println(s"Don't know how to open $path")
+        }
+    }
+  }
+
   implicit class TraceOps(val trace: Trace) extends AnyVal {
+
+    /** Writes an HTML file plotting this, and optionally opens it in a browser
+      *
+      * @return
+      *   the file that was written
+      */
+    def plot(
+        path: String,
+        layout: Layout,
+        config: Config,
+        useCdn: Boolean,
+        openInBrowser: Boolean,
+        addSuffixIfExists: Boolean
+    ): File =
+      Plotly.plot(
+        path,
+        Seq(trace),
+        layout,
+        config = config,
+        useCdn = useCdn,
+        openInBrowser = openInBrowser,
+        addSuffixIfExists = addSuffixIfExists
+      )
+
     def plot(
         path: String,
         layout: Layout,
@@ -267,6 +345,30 @@ object Plotly {
   }
 
   implicit class TraceSeqOps(val traces: Seq[Trace]) extends AnyVal {
+
+    /** Writes an HTML file plotting this, and optionally opens it in a browser
+      *
+      * @return
+      *   the file that was written
+      */
+    def plot(
+        path: String,
+        layout: Layout,
+        config: Config,
+        useCdn: Boolean,
+        openInBrowser: Boolean,
+        addSuffixIfExists: Boolean
+    ): File =
+      Plotly.plot(
+        path,
+        traces,
+        layout,
+        config = config,
+        useCdn = useCdn,
+        openInBrowser = openInBrowser,
+        addSuffixIfExists = addSuffixIfExists
+      )
+
     def plot(
         path: String,
         layout: Layout,

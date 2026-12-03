@@ -164,6 +164,97 @@ class SchemaTests extends munit.FunSuite {
     compareValues(fromSchema, fromLib)
   }
 
+  test("Histogram normalizations should be exhaustive") {
+    for (traceType <- Seq("histogram", "histogram2d", "histogram2dcontour"))
+      compareValues(
+        SchemaTests.enumeratedAttributeValues(traceType, "histnorm").toSet,
+        Enumerate[HistNorm].apply().map(_.label).toSet
+      )
+  }
+
+  private def layoutAttribute(path: String*): ujson.Value =
+    path.foldLeft(SchemaTests.schema("layout")("layoutAttributes"))(_(_))
+
+  test("Layout enums should be exhaustive") {
+    import plotly.layout._
+    compareValues(
+      layoutAttribute("hovermode", "values").arr.map(_.render()).toSet,
+      Enumerate[HoverMode].apply().map(m => if (m == HoverMode.False) "false" else ujson.Str(m.label).render()).toSet
+    )
+    val traceOrderFlags = layoutAttribute("legend", "traceorder", "flags").arr.map(_.str)
+    compareValues(
+      layoutAttribute("legend", "traceorder", "extras").arr.map(_.str).toSet ++ traceOrderFlags ++
+        traceOrderFlags.permutations.map(_.mkString("+")).toSet,
+      Enumerate[TraceOrder].apply().map(_.label).toSet + "reversed+grouped"
+    )
+    for (attr <- Seq("xanchor", "yanchor"))
+      assert(
+        layoutAttribute("legend", attr, "values").arr
+          .map(_.str)
+          .toSet
+          .subsetOf(Enumerate[Anchor].apply().map(_.label).toSet)
+      )
+    assert(
+      layoutAttribute("legend", "yref", "values").arr
+        .map(_.str)
+        .toSet
+        .subsetOf(Enumerate[Ref].apply().map(_.label).toSet)
+    )
+    compareValues(
+      layoutAttribute("xaxis", "tickmode", "values").arr.map(_.str).toSet,
+      Enumerate[TickMode].apply().map(_.mode).toSet
+    )
+    compareValues(
+      SchemaTests.enumeratedAttributeValues("scatter", "groupnorm").toSet,
+      Enumerate[GroupNorm].apply().map(_.label).toSet
+    )
+  }
+
+  test("Marker symbols should be exhaustive") {
+    val values     = SchemaTests.schema("traces")("scatter")("attributes")("marker")("symbol")("values").arr
+    val fromSchema = values.collect { case ujson.Str(s) if !s.head.isDigit => s }.toSet
+    val symbols    = Enumerate[Symbol].apply()
+    compareValues(fromSchema, symbols.map(_.label).toSet)
+    // the indices of the symbols come right before their names in the schema, as numbers and strings
+    val indices = values.toSeq
+      .sliding(3)
+      .collect { case Seq(ujson.Num(idx), _, ujson.Str(name)) => name -> idx.toInt }
+      .toMap
+    for (symbol <- symbols)
+      assertEquals(symbol.idx, indices(symbol.label), symbol.label)
+  }
+
+  test("Other enums should be exhaustive") {
+    import plotly.layout._
+    compareValues(
+      SchemaTests.schema("traces")("bar")("layoutAttributes")("barmode")("values").arr.map(_.str).toSet,
+      Enumerate[BarMode].apply().map(_.label).toSet
+    )
+    compareValues(
+      SchemaTests.enumeratedAttributeValues("scatter", "fill").toSet,
+      Enumerate[Fill].apply().map(_.label).toSet
+    )
+    // HoverOn has the flags of hoveron, and their combination
+    val hoverOnFlags = SchemaTests.flagAttributeFlags("scatter", "hoveron")
+    compareValues(
+      hoverOnFlags.toSet + hoverOnFlags.mkString("+"),
+      Enumerate[HoverOn].apply().map(_.label).toSet
+    )
+    compareValues(
+      SchemaTests.traceAttributes("scatter")("marker")("sizemode")("values").arr.map(_.str).toSet,
+      Enumerate[SizeMode].apply().map(_.label).toSet
+    )
+    compareValues(
+      layoutAttribute("xaxis", "ticks", "values").arr.map(_.str).toSet,
+      Enumerate[Ticks].apply().map(_.label).toSet
+    )
+    compareValues(
+      layoutAttribute("xaxis", "side", "values").arr.map(_.str).toSet ++
+        layoutAttribute("yaxis", "side", "values").arr.map(_.str),
+      Enumerate[Side].apply().map(_.label).toSet
+    )
+  }
+
   test("Box mode should be exhaustive") {
     compareValues(
       SchemaTests.schema("traces")("box")("layoutAttributes")("boxmode")("values").arr.map(_.str).toSet,

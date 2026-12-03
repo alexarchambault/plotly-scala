@@ -33,4 +33,14 @@ class SequenceTests extends munit.FunSuite {
     )
   }
 
+  test("sequences of java.time values should convert to date-time sequences") {
+    val expected = Sequence.DateTimes(Seq(element.LocalDateTime(2020, 4, 18, 14, 52, 52)))
+    assertEquals(Seq(java.time.LocalDateTime.parse("2020-04-18T14:52:52")): Sequence, expected)
+    assertEquals(Seq(java.time.Instant.parse("2020-04-18T14:52:52Z")): Sequence, expected)
+    assertEquals(
+      Seq(java.time.LocalDate.parse("2020-04-18")): Sequence,
+      Sequence.DateTimes(Seq(element.LocalDateTime(2020, 4, 18, 0, 0, 0)))
+    )
+  }
+
 }

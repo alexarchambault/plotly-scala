@@ -170,8 +170,7 @@ object Color {
       "whitesmoke",
       "yellow",
       "yellowgreen",
-      "transparent",
-      "cls" // ???
+      "transparent"
     )
   }
 

@@ -1,8 +1,6 @@
 package plotly
 
 import almond.interpreter.api.{DisplayData, OutputHandler}
-
-import scala.util.Random
 import plotly.internals.RawJson
 import plotly.layout._
 
@@ -45,47 +43,53 @@ object Almond {
 
     // offline mode like in plotly-python
 
-    // offline, plotly.js sees the CommonJS module of define, and sets its exports
-    val requireInit =
+    val html =
       if (offline)
-        s"""define('plotly', function(require, exports, module) {
-           |  ${Plotly.plotlyMinJs}
-           |});
-        """.stripMargin
-      else
-        s"""require.config({
-           |  paths: {
-           |    plotly: 'https://cdn.plot.ly/plotly-${Plotly.plotlyVersion}.min'
-           |  },
-           |  // plotly.js >= 3 doesn't define an AMD module, it only sets window.Plotly
-           |  shim: {
-           |    plotly: { exports: 'Plotly' }
-           |  }
-           |});
-        """.stripMargin
+        // plotly.min.js is large (several MB), so it's only put once in the page, in a function
+        // that's either passed to define, or called directly
+        s"""
+      <script type="text/javascript">
+        (function () {
+          // With RequireJS, plotly.js sees the CommonJS module of define, and sets its exports.
+          // Without it, these parameters are undefined, and plotly.js sets window.Plotly.
+          function plotlyJs(require, exports, module) {
+            ${Plotly.plotlyMinJs}
+          }
 
-    // offline, without RequireJS, plotly.js defines window.Plotly itself
-    val noRequireInit =
-      if (offline)
-        s"""(function () {
-           |  ${Plotly.plotlyMinJs}
-           |})();
-           |window.plotlyScalaPlotly = Promise.resolve(window.Plotly);
-        """.stripMargin
-      else
-        withPlotly("function () {}")
+          if ($hasRequireJs) {
+            define('plotly', plotlyJs);
 
-    val html = s"""
+            require(['plotly'], function(Plotly) {
+              window.Plotly = Plotly;
+            });
+          }
+          else {
+            plotlyJs();
+            window.plotlyScalaPlotly = Promise.resolve(window.Plotly);
+          }
+        })();
+      </script>
+    """
+      else
+        s"""
       <script type="text/javascript">
         if ($hasRequireJs) {
-          $requireInit
+          require.config({
+            paths: {
+              plotly: 'https://cdn.plot.ly/plotly-${Plotly.plotlyVersion}.min'
+            },
+            // plotly.js >= 3 doesn't define an AMD module, it only sets window.Plotly
+            shim: {
+              plotly: { exports: 'Plotly' }
+            }
+          });
 
           require(['plotly'], function(Plotly) {
             window.Plotly = Plotly;
           });
         }
         else {
-          $noRequireInit
+          ${withPlotly("function () {}")}
         }
       </script>
     """
@@ -112,9 +116,19 @@ object Almond {
       div: String = ""
   )(implicit
       publish: OutputHandler
+  ): String = {
+    // checks that figure is valid JSON, before it's passed to addStringifiedJson
+    RawJson.checkFigure(figure)
+    displayCheckedJson(figure, div)
+  }
+
+  private def displayCheckedJson(
+      figure: String,
+      div: String
+  )(implicit
+      publish: OutputHandler
   ): String =
-    // jsSnippetFromJson checks that figure is valid JSON, before it's passed to addStringifiedJson
-    display(div, Plotly.jsSnippetFromJson(_, figure), figure)
+    display(div, Plotly.jsSnippetFromCheckedJson(_, figure), figure)
 
   private def display(
       div: String,
@@ -174,7 +188,7 @@ object Almond {
       publish: OutputHandler
   ): String = {
     ensureInitialized()
-    plotJs(data, layout, config)
+    plotJs(data, layout, config, div = div)
   }
 
   /** Plots a "raw" plotly.js figure
@@ -194,9 +208,10 @@ object Almond {
   )(implicit
       publish: OutputHandler
   ): String = {
+    // checks the figure before initializing, so that nothing is displayed if it's invalid
     RawJson.checkFigure(figure)
     ensureInitialized()
-    plotJsonJs(figure, div)
+    displayCheckedJson(figure, div)
   }
 
   implicit class DataOps(val data: Trace) extends AnyVal {

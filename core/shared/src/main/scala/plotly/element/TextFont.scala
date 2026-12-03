@@ -11,7 +11,7 @@ import dataclass.{data, since}
   deprecatedSettersMessage = "Use updated instead",
   deprecatedSettersSince = "0.8.6"
 ) final case class TextFont(
-    family: String,
+    family: Option[String] = None,
     @since("0.8.6")
     color: Option[OneOrSeq[Color]] = None,
     size: Option[OneOrSeq[Double]] = None,
@@ -22,3 +22,8 @@ import dataclass.{data, since}
     lineposition: Option[String] = None,
     shadow: Option[String] = None
 )
+
+object TextFont {
+  def apply(family: String): TextFont =
+    TextFont(family = Some(family))
+}

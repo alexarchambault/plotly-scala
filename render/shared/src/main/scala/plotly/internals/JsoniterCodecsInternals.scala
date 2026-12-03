@@ -1,8 +1,6 @@
 package plotly
 package internals
 
-import java.math.BigInteger
-
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros._
 import plotly.element._
@@ -64,12 +62,22 @@ object JsoniterCodecsInternals {
     t
   }
 
-  // Returns the first token of the first element of the first element of the upcoming array of arrays
-  // (or ']' if one of them is empty), without consuming anything
+  // Returns the first token of the first element of the first non-empty element of the upcoming array
+  // of arrays (or ']' if they're all empty), without consuming anything
   private def peekFirstNestedArrayElementToken(in: JsonReader): Byte = {
     in.setMark()
-    val isNestedArray = in.isNextToken('[') && in.isNextToken('[')
-    val t             = if (isNestedArray) in.nextToken() else 0: Byte
+    var isNestedArray = in.isNextToken('[')
+    var t             = 0: Byte
+    var done          = !isNestedArray
+    while (!done)
+      if (in.isNextToken('[')) {
+        t = in.nextToken()
+        // skip empty arrays, like the first one in [[], ["a"]]
+        done = t != ']' || !in.isNextToken(',')
+      } else {
+        isNestedArray = false
+        done = true
+      }
     in.rollbackToMark()
     if (!isNestedArray)
       in.decodeError("expected '[['")
@@ -117,15 +125,19 @@ object JsoniterCodecsInternals {
       def nullValue: Double = Double.NaN
     }
 
+  // allFlags: all the flags, in the order they're written in
   private def flagCodec[T, F](
       type0: String,
       flags: T => Set[F],
       label: F => String,
+      allFlags: Seq[F],
       map: Map[String, F],
       build: Set[F] => T
-  ): JsonValueCodec[T] =
+  ): JsonValueCodec[T] = {
+    // the iteration order of sets is unspecified, so the flags are sorted, so that the output is deterministic
+    lazy val order = allFlags.zipWithIndex.toMap
     stringCodec[T] { t =>
-      flags(t).toSeq match {
+      flags(t).toSeq.sortBy(order.getOrElse(_, Int.MaxValue)) match {
         case Seq()    => "none"
         case nonEmpty => nonEmpty.map(label).mkString("+")
       }
@@ -139,42 +151,56 @@ object JsoniterCodecsInternals {
             .toSet
         )
     }
+  }
 
-  private def enumCodec[T](label: T => String)(implicit enumerate: Enumerate[T], ct: ClassTag[T]): JsonValueCodec[T] = {
-    lazy val map  = enumerate().map(e => label(e) -> e).toMap
+  // aliases: other values that are read (but never written), like legacy ones
+  private def enumCodec[T](label: T => String, aliases: (String, T)*)(implicit
+      enumerate: Enumerate[T],
+      ct: ClassTag[T]
+  ): JsonValueCodec[T] = {
+    lazy val map = {
+      val values = enumerate()
+      val labels = values.map(label)
+      // checks that the values can be read back
+      assert(labels.distinct.length == labels.length, s"Duplicated labels in ${values.mkString(", ")}")
+      labels.zip(values).toMap ++ aliases
+    }
     lazy val name = ct.runtimeClass.getName.split('.').last.split('$').filter(_.nonEmpty).mkString(".")
     stringCodec(label)((s, in) => map.getOrElse(s, in.decodeError(s"Unrecognized $name: '$s'")))
   }
 
-  implicit val anchorCodec: JsonValueCodec[Anchor]                     = enumCodec[Anchor](_.label)
-  implicit val refCodec: JsonValueCodec[Ref]                           = enumCodec[Ref](_.label)
-  implicit val axisAnchorCodec: JsonValueCodec[AxisAnchor]             = enumCodec[AxisAnchor](_.label)
-  implicit val axisReferenceCodec: JsonValueCodec[AxisReference]       = enumCodec[AxisReference](_.label)
-  implicit val axisTypeCodec: JsonValueCodec[AxisType]                 = enumCodec[AxisType](_.label)
-  implicit val barModeCodec: JsonValueCodec[BarMode]                   = enumCodec[BarMode](_.label)
-  implicit val boxModeCodec: JsonValueCodec[BoxMode]                   = enumCodec[BoxMode](_.label)
-  implicit val dashCodec: JsonValueCodec[Dash]                         = enumCodec[Dash](_.label)
-  implicit val fillCodec: JsonValueCodec[Fill]                         = enumCodec[Fill](_.label)
-  implicit val hoverModeCodec: JsonValueCodec[HoverMode]               = enumCodec[HoverMode](_.label)
-  implicit val lineShapeCodec: JsonValueCodec[LineShape]               = enumCodec[LineShape](_.label)
-  implicit val orientationCodec: JsonValueCodec[Orientation]           = enumCodec[Orientation](_.label)
-  implicit val traceOrderCodec: JsonValueCodec[TraceOrder]             = enumCodec[TraceOrder](_.label)
-  implicit val textPositionCodec: JsonValueCodec[TextPosition]         = enumCodec[TextPosition](_.label)
-  implicit val barTextPositionCodec: JsonValueCodec[BarTextPosition]   = enumCodec[BarTextPosition](_.label)
-  implicit val sideCodec: JsonValueCodec[Side]                         = enumCodec[Side](_.label)
-  implicit val symbolCodec: JsonValueCodec[Symbol]                     = enumCodec[Symbol](_.label)
-  implicit val ticksCodec: JsonValueCodec[Ticks]                       = enumCodec[Ticks](_.label)
-  implicit val histNormCodec: JsonValueCodec[HistNorm]                 = enumCodec[HistNorm](_.label)
-  implicit val sizeModeCodec: JsonValueCodec[SizeMode]                 = enumCodec[SizeMode](_.label)
-  implicit val hoverOnCodec: JsonValueCodec[HoverOn]                   = enumCodec[HoverOn](_.label)
-  implicit val groupNormCodec: JsonValueCodec[GroupNorm]               = enumCodec[GroupNorm](_.label)
-  implicit val histFuncCodec: JsonValueCodec[HistFunc]                 = enumCodec[HistFunc](_.label)
-  implicit val tickModeCodec: JsonValueCodec[TickMode]                 = enumCodec[TickMode](_.mode)
-  implicit val patternCodec: JsonValueCodec[Pattern]                   = enumCodec[Pattern](_.label)
-  implicit val rowOrderCodec: JsonValueCodec[RowOrder]                 = enumCodec[RowOrder](_.label)
-  implicit val alignmentCodec: JsonValueCodec[Alignment]               = enumCodec[Alignment](_.label)
-  implicit val colorModelCodec: JsonValueCodec[ColorModel]             = enumCodec[ColorModel](_.label)
-  implicit val sizeUnitCodec: JsonValueCodec[SizeUnit]                 = enumCodec[SizeUnit](_.label)
+  implicit val anchorCodec: JsonValueCodec[Anchor]               = enumCodec[Anchor](_.label)
+  implicit val refCodec: JsonValueCodec[Ref]                     = enumCodec[Ref](_.label)
+  implicit val axisAnchorCodec: JsonValueCodec[AxisAnchor]       = enumCodec[AxisAnchor](_.label)
+  implicit val axisReferenceCodec: JsonValueCodec[AxisReference] = enumCodec[AxisReference](_.label)
+  implicit val axisTypeCodec: JsonValueCodec[AxisType]           = enumCodec[AxisType](_.label)
+  implicit val barModeCodec: JsonValueCodec[BarMode]             = enumCodec[BarMode](_.label)
+  implicit val boxModeCodec: JsonValueCodec[BoxMode]             = enumCodec[BoxMode](_.label)
+  implicit val dashCodec: JsonValueCodec[Dash]                   = enumCodec[Dash](_.label)
+  implicit val fillCodec: JsonValueCodec[Fill]                   = enumCodec[Fill](_.label)
+  implicit val lineShapeCodec: JsonValueCodec[LineShape]         = enumCodec[LineShape](_.label)
+  implicit val orientationCodec: JsonValueCodec[Orientation]     = enumCodec[Orientation](_.label)
+  // the flags of trace orders can be in any order
+  implicit val traceOrderCodec: JsonValueCodec[TraceOrder] =
+    enumCodec[TraceOrder](_.label, "reversed+grouped" -> TraceOrder.GroupedReversed)
+  implicit val textPositionCodec: JsonValueCodec[TextPosition]       = enumCodec[TextPosition](_.label)
+  implicit val barTextPositionCodec: JsonValueCodec[BarTextPosition] = enumCodec[BarTextPosition](_.label)
+  implicit val sideCodec: JsonValueCodec[Side]                       = enumCodec[Side](_.label)
+  implicit val symbolCodec: JsonValueCodec[Symbol]                   = enumCodec[Symbol](_.label)
+  implicit val ticksCodec: JsonValueCodec[Ticks]                     = enumCodec[Ticks](_.label)
+  // HistNorm.Count used to be written as "count", that some examples of the plotly.js documentation
+  // use too (although plotly.js ignores it)
+  implicit val histNormCodec: JsonValueCodec[HistNorm]     = enumCodec[HistNorm](_.label, "count" -> HistNorm.Count)
+  implicit val sizeModeCodec: JsonValueCodec[SizeMode]     = enumCodec[SizeMode](_.label)
+  implicit val hoverOnCodec: JsonValueCodec[HoverOn]       = enumCodec[HoverOn](_.label)
+  implicit val groupNormCodec: JsonValueCodec[GroupNorm]   = enumCodec[GroupNorm](_.label)
+  implicit val histFuncCodec: JsonValueCodec[HistFunc]     = enumCodec[HistFunc](_.label)
+  implicit val tickModeCodec: JsonValueCodec[TickMode]     = enumCodec[TickMode](_.mode)
+  implicit val patternCodec: JsonValueCodec[Pattern]       = enumCodec[Pattern](_.label)
+  implicit val rowOrderCodec: JsonValueCodec[RowOrder]     = enumCodec[RowOrder](_.label)
+  implicit val alignmentCodec: JsonValueCodec[Alignment]   = enumCodec[Alignment](_.label)
+  implicit val colorModelCodec: JsonValueCodec[ColorModel] = enumCodec[ColorModel](_.label)
+  implicit val sizeUnitCodec: JsonValueCodec[SizeUnit]     = enumCodec[SizeUnit](_.label)
   implicit val contourColoringCodec: JsonValueCodec[ContourColoring]   = enumCodec[ContourColoring](_.label)
   implicit val violinSideCodec: JsonValueCodec[ViolinSide]             = enumCodec[ViolinSide](_.label)
   implicit val spanModeCodec: JsonValueCodec[SpanMode]                 = enumCodec[SpanMode](_.label)
@@ -267,6 +293,28 @@ object JsoniterCodecsInternals {
       def nullValue: ZSmooth = null
     }
 
+  private val hoverModeLabeledCodec = enumCodec[HoverMode](_.label)
+
+  // HoverMode.False is written as false, the others as strings
+  implicit val hoverModeCodec: JsonValueCodec[HoverMode] =
+    new JsonValueCodec[HoverMode] {
+      def decodeValue(in: JsonReader, default: HoverMode): HoverMode =
+        if (peekToken(in) == 'f') {
+          in.readBoolean()
+          HoverMode.False
+        } else
+          hoverModeLabeledCodec.decodeValue(in, null) match {
+            case HoverMode.False => in.decodeError("Unrecognized HoverMode: 'false'")
+            case other           => other
+          }
+      def encodeValue(x: HoverMode, out: JsonWriter): Unit =
+        x match {
+          case HoverMode.False => out.writeVal(false)
+          case other           => hoverModeLabeledCodec.encodeValue(other, out)
+        }
+      def nullValue: HoverMode = null
+    }
+
   implicit val fontWeightCodec: JsonValueCodec[FontWeight] =
     new JsonValueCodec[FontWeight] {
       def decodeValue(in: JsonReader, default: FontWeight): FontWeight =
@@ -337,10 +385,17 @@ object JsoniterCodecsInternals {
     }
 
   implicit val scatterModeCodec: JsonValueCodec[ScatterMode] =
-    flagCodec[ScatterMode, ScatterMode.Flag]("scatter mode", _.flags, _.label, ScatterMode.flagMap, ScatterMode(_))
+    flagCodec[ScatterMode, ScatterMode.Flag](
+      "scatter mode",
+      _.flags,
+      _.label,
+      ScatterMode.flags,
+      ScatterMode.flagMap,
+      ScatterMode(_)
+    )
 
   implicit val textInfoCodec: JsonValueCodec[TextInfo] =
-    flagCodec[TextInfo, TextInfo.Flag]("text info", _.flags, _.label, TextInfo.flagMap, TextInfo(_))
+    flagCodec[TextInfo, TextInfo.Flag]("text info", _.flags, _.label, TextInfo.flags, TextInfo.flagMap, TextInfo(_))
 
   implicit val localDateTimeCodec: JsonValueCodec[LocalDateTime] =
     stringCodec[LocalDateTime](_.toString) { (s, in) =>
@@ -367,26 +422,38 @@ object JsoniterCodecsInternals {
     if (Color.StringColor.colors(s.toLowerCase(java.util.Locale.ROOT))) Some(Color.StringColor(s))
     else None
 
-  private val HexaColor3 = "#([0-9a-fA-F]{3})".r
-  private val HexaColor6 = "#([0-9a-fA-F]{6})".r
+  private val HexaColor = "#((?:[0-9a-fA-F]{3}){1,2}|(?:[0-9a-fA-F]{4}){1,2})".r
 
-  private def parseRGB(s: String): Option[Color.RGB] = {
-    def parseHex(s: String, from: Int, until: Int) =
-      new BigInteger(s.substring(from, until), 16).intValue()
+  // Like in CSS, #RGB, #RGBA, #RRGGBB and #RRGGBBAA, the one-digit components of the
+  // former two standing for components with that digit repeated (#fff is #ffffff)
+  private def parseHexColor(s: String): Option[Color] =
     s match {
-      case _ if s.startsWith("rgb(") && s.endsWith(")") =>
-        s.stripPrefix("rgb(").stripSuffix(")").split(',').map(_.trim).map(s => Try(s.toInt).toOption) match {
-          case Array(Some(r), Some(g), Some(b)) => Some(Color.RGB(r, g, b))
-          case _                                => None
+      case HexaColor(hex) =>
+        val digitsPerComponent = if (hex.length <= 4) 1 else 2
+        val components         = hex
+          .grouped(digitsPerComponent)
+          .map { c =>
+            val value = Integer.parseInt(c, 16)
+            if (digitsPerComponent == 1) value * 17 else value
+          }
+          .toVector
+        components match {
+          case Vector(r, g, b)    => Some(Color.RGB(r, g, b))
+          case Vector(r, g, b, a) => Some(Color.RGBA(r, g, b, a / 255.0))
+          case _                  => None
         }
-      case HexaColor3(hex) =>
-        Some(Color.RGB(parseHex(hex, 0, 1), parseHex(hex, 1, 2), parseHex(hex, 2, 3)))
-      case HexaColor6(hex) =>
-        Some(Color.RGB(parseHex(hex, 0, 2), parseHex(hex, 2, 4), parseHex(hex, 4, 6)))
       case _ =>
         None
     }
-  }
+
+  private def parseRGB(s: String): Option[Color.RGB] =
+    if (s.startsWith("rgb(") && s.endsWith(")"))
+      s.stripPrefix("rgb(").stripSuffix(")").split(',').map(_.trim).map(s => Try(s.toInt).toOption) match {
+        case Array(Some(r), Some(g), Some(b)) => Some(Color.RGB(r, g, b))
+        case _                                => None
+      }
+    else
+      None
 
   // Accepts numbers, like 40, and percentages, like 40%, returning 40 for both
   private def decodeNum(s: String) =
@@ -410,6 +477,7 @@ object JsoniterCodecsInternals {
           val s = in.readString(null)
           parseHSL(s)
             .orElse(parseRGB(s))
+            .orElse(parseHexColor(s))
             .orElse(parseRGBA(s))
             .orElse(parseStringColor(s))
             .getOrElse(in.decodeError(s"Unrecognized color: '$s'"))
@@ -530,7 +598,9 @@ object JsoniterCodecsInternals {
             val strings = readSeq(in, stringValueCodec)
             if (strings.contains(null))
               in.decodeError("Unexpected null value in string sequence")
-            val dateTimes = strings.map(LocalDateTime.parse)
+            // only for date-times written like LocalDateTime writes them, so that writing them back
+            // gives the same strings
+            val dateTimes = strings.map(s => LocalDateTime.parse(s).filter(_.toString == s))
             if (dateTimes.forall(_.nonEmpty)) Sequence.DateTimes(dateTimes.flatten)
             else Sequence.Strings(strings)
           case '[' =>

@@ -189,7 +189,7 @@ object Box {
   deprecatedSettersMessage = "Use updated instead",
   deprecatedSettersSince = "0.8.6"
 ) final case class Image(
-    z: Seq[Seq[Seq[Double]]],
+    z: Option[Seq[Seq[Seq[Double]]]] = None,
     x0: Option[Element] = None,
     y0: Option[Element] = None,
     name: Option[String] = None,
@@ -200,9 +200,9 @@ object Box {
     dy: Option[Double] = None,
     source: Option[String] = None,
     hoverinfo: Option[HoverInfo] = None,
-    hovertemplate: Option[Seq[String]] = None,
-    meta: Option[String] = None,
-    customdata: Option[Seq[String]] = None,
+    hovertemplate: Option[OneOrSeq[String]] = None,
+    meta: Option[Element] = None,
+    customdata: Option[Sequence] = None,
     xaxis: Option[AxisReference] = None,
     yaxis: Option[AxisReference] = None,
     colormodel: Option[ColorModel] = None,
@@ -231,11 +231,11 @@ object Box {
   deprecatedSettersMessage = "Use updated instead",
   deprecatedSettersSince = "0.8.6"
 ) final case class Bar(
-    x: Sequence,
-    y: Sequence,
+    x: Option[Sequence] = None,
+    y: Option[Sequence] = None,
     @since
     name: Option[String] = None,
-    text: Option[Seq[String]] = None,
+    text: Option[OneOrSeq[String]] = None,
     marker: Option[Marker] = None,
     orientation: Option[Orientation] = None,
     xaxis: Option[AxisReference] = None,
@@ -319,7 +319,7 @@ object Box {
     @since("0.8.2")
     hovertemplate: Option[OneOrSeq[String]] = None,
     @since("0.8.5")
-    yaxis: Option[String] = None,
+    yaxis: Option[AxisReference] = None,
     hovertext: Option[OneOrSeq[String]] = None,
     @since("0.8.6")
     visible: Option[Visible] = None,
@@ -530,9 +530,9 @@ object Heatmap {
     high: Option[Sequence] = None,
     low: Option[Sequence] = None,
     open: Option[Sequence] = None,
-    decreasing: Option[Marker] = None,
-    increasing: Option[Marker] = None,
-    line: Option[Marker] = None,
+    decreasing: Option[DirectionStyle] = None,
+    increasing: Option[DirectionStyle] = None,
+    line: Option[Line] = None,
     xaxis: Option[AxisReference] = None,
     yaxis: Option[AxisReference] = None,
     @since("0.8.6")
@@ -1379,6 +1379,16 @@ object ScatterPolarGl {
     selected: Option[Selection] = None,
     unselected: Option[Selection] = None
 ) extends Trace
+
+object Image {
+  def apply(z: Seq[Seq[Seq[Double]]]): Image =
+    Image().copy(z = Some(z))
+}
+
+object Bar {
+  def apply(x: Sequence, y: Sequence): Bar =
+    Bar().copy(x = Some(x), y = Some(y))
+}
 
 object BarPolar {
   def apply(r: Sequence, theta: Sequence): BarPolar =

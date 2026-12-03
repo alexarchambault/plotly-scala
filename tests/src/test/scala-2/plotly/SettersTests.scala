@@ -90,7 +90,7 @@ class SettersTests extends munit.FunSuite {
     classOf[ColorBar]               -> true,
     classOf[Contours]               -> true,
     classOf[AxisAnchor.Reference]   -> false,
-    classOf[Bins]                   -> false,
+    classOf[Bins]                   -> true,
     classOf[BoxMean.Bool]           -> false,
     classOf[BoxPoints.Bool]         -> false,
     classOf[Color.HSL]              -> false,
@@ -139,7 +139,7 @@ class SettersTests extends munit.FunSuite {
       .withSize(3)
       .withColor(Some(OneOrSeq.One[Color](Color.RGB(1, 2, 3))))
       .withSizeref(2.0)
-    assertEquals(marker.size, Some(OneOrSeq.One(3)))
+    assertEquals(marker.size, Some(OneOrSeq.One(3.0)))
     assertEquals(marker.color, Some(OneOrSeq.One[Color](Color.RGB(1, 2, 3))))
     assertEquals(marker.sizeref, Some(2.0))
     assertEquals(marker.withSize(None), Marker().withColor(Color.RGB(1, 2, 3)).withSizeref(2.0))
