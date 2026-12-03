@@ -699,6 +699,19 @@ class CodecsTests extends munit.FunSuite {
       assert(Try(color(invalid)).isFailure, invalid)
   }
 
+  test("Color codec should read color functions whatever their case") {
+    def color(str: String): Color =
+      readFromString[Trace](s"""{"y": [1], "marker": {"color": "$str"}}""") match {
+        case s: Scatter => s.marker.flatMap(_.color).collect { case OneOrSeq.One(c) => c }.getOrElse(fail("no color"))
+        case other      => fail(s"Unexpected trace: $other")
+      }
+    assertEquals(color("RGB(1, 2, 3)"), Color.RGB(1, 2, 3))
+    assertEquals(color("Rgba(1, 2, 3, 0.5)"), Color.RGBA(1, 2, 3, 0.5))
+    assertEquals(color("HSL(120, 50%, 40%)"), Color.HSL(120, 50, 40))
+    for (invalid <- Seq("rgb(1, 2)", "rgb(1, 2, 3", "rgbx(1, 2, 3)", "rgba(1, 2, 3)", "hsl(a, 1, 2)"))
+      assert(Try(color(invalid)).isFailure, invalid)
+  }
+
   test("Color scale codec should read levels written as strings") {
     val expected = Heatmap(Seq(Seq(1.0))).updated(
       colorscale = ColorScale.CustomScale(Seq(0.0 -> Color.RGB(12, 51, 131), 0.5 -> Color.StringColor("red")))

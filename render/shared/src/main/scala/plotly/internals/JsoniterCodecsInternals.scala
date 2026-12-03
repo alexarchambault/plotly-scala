@@ -407,20 +407,28 @@ object JsoniterCodecsInternals {
       LocalDateTime.parse(s).getOrElse(in.decodeError(s"Malformed date-time: '$s'"))
     }
 
-  private def parseRGBA(s: String): Option[Color.RGBA] =
-    if (s.startsWith("rgba(") && s.endsWith(")"))
-      s.stripPrefix("rgba(").stripSuffix(")").split(',').map(_.trim) match {
-        case Array(rStr, gStr, bStr, alphaStr) =>
-          for {
-            r     <- Try(rStr.toInt).toOption
-            g     <- Try(gStr.toInt).toOption
-            b     <- Try(bStr.toInt).toOption
-            alpha <- Try(alphaStr.toDouble).toOption
-          } yield Color.RGBA(r, g, b, alpha)
-        case _ => None
-      }
+  // The arguments of CSS color functions, like rgb(1, 2, 3), if s is a call to function name
+  // (whose name is case-insensitive, like in CSS)
+  private def colorFunctionArgs(s: String, name: String): Option[Array[String]] =
+    if (s.regionMatches(true, 0, name + "(", 0, name.length + 1) && s.endsWith(")"))
+      Some(s.substring(name.length + 1, s.length - 1).split(',').map(_.trim))
     else
       None
+
+  private def parseInt(s: String): Option[Int] =
+    Try(s.toInt).toOption
+
+  private def parseRGBA(s: String): Option[Color.RGBA] =
+    colorFunctionArgs(s, "rgba").flatMap {
+      case Array(rStr, gStr, bStr, alphaStr) =>
+        for {
+          r     <- parseInt(rStr)
+          g     <- parseInt(gStr)
+          b     <- parseInt(bStr)
+          alpha <- Try(alphaStr.toDouble).toOption
+        } yield Color.RGBA(r, g, b, alpha)
+      case _ => None
+    }
 
   // like in CSS, color names are case-insensitive
   private def parseStringColor(s: String): Option[Color.StringColor] =
@@ -452,13 +460,10 @@ object JsoniterCodecsInternals {
     }
 
   private def parseRGB(s: String): Option[Color.RGB] =
-    if (s.startsWith("rgb(") && s.endsWith(")"))
-      s.stripPrefix("rgb(").stripSuffix(")").split(',').map(_.trim).map(s => Try(s.toInt).toOption) match {
-        case Array(Some(r), Some(g), Some(b)) => Some(Color.RGB(r, g, b))
-        case _                                => None
-      }
-    else
-      None
+    colorFunctionArgs(s, "rgb").map(_.map(parseInt)).flatMap {
+      case Array(Some(r), Some(g), Some(b)) => Some(Color.RGB(r, g, b))
+      case _                                => None
+    }
 
   // Accepts numbers, like 40, and percentages, like 40%, returning 40 for both
   private def decodeNum(s: String) =
@@ -467,13 +472,10 @@ object JsoniterCodecsInternals {
   // Accepts the saturation and lightness as percentages (hsl(120, 50%, 40%), the CSS syntax) or as
   // numbers (hsl(120, 50, 40), that plotly.js accepted before plotly.js 4)
   private def parseHSL(s: String): Option[Color.HSL] =
-    if (s.startsWith("hsl(") && s.endsWith(")"))
-      s.stripPrefix("hsl(").stripSuffix(")").split(',').map(_.trim).map(decodeNum) match {
-        case Array(Some(h), Some(s), Some(l)) => Some(Color.HSL(h, s, l))
-        case _                                => None
-      }
-    else
-      None
+    colorFunctionArgs(s, "hsl").map(_.map(decodeNum)).flatMap {
+      case Array(Some(h), Some(s), Some(l)) => Some(Color.HSL(h, s, l))
+      case _                                => None
+    }
 
   implicit val colorCodec: JsonValueCodec[Color] =
     new JsonValueCodec[Color] {
