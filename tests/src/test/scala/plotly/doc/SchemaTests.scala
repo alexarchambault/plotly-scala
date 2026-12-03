@@ -100,6 +100,109 @@ class SchemaTests extends munit.FunSuite {
     }
   }
 
+  // All the objects of the schema under a key in keys, wherever they are
+  private def schemaObjects(keys: Set[String]): Seq[ujson.Value] = {
+    def helper(value: ujson.Value): Iterator[ujson.Value] =
+      value match {
+        case obj: ujson.Obj =>
+          obj.value.iterator.flatMap {
+            case (k, v: ujson.Obj) if keys(k) => Iterator.single(v) ++ helper(v)
+            case (_, v)                       => helper(v)
+          }
+        case arr: ujson.Arr => arr.value.iterator.flatMap(helper)
+        case _              => Iterator.empty
+      }
+    helper(SchemaTests.schema).toVector
+  }
+
+  // The names of the attributes of objects (their keys whose values are objects, rather than
+  // things like their description or valType)
+  private def attributeNames(objects: Seq[ujson.Value]): Set[String] =
+    objects.iterator.flatMap(_.obj.iterator.collect { case (k, _: ujson.Obj) => k }).toSet
+
+  private def fieldNames(cls: Class[_]): Seq[String] =
+    cls.getDeclaredFields.toSeq
+      .filter(f => !java.lang.reflect.Modifier.isStatic(f.getModifiers))
+      .map(_.getName)
+
+  test("Non-trace classes should only have fields that are attributes somewhere in plotly.js") {
+    import plotly.layout._
+    val layoutAttributes = attributeNames(
+      Seq(SchemaTests.schema("layout")("layoutAttributes")) ++
+        SchemaTests.schema("traces").obj.values.flatMap(_.obj.get("layoutAttributes"))
+    )
+    // the classes, and the keys of the objects of the schema they stand for
+    val classes = Seq[(Class[_], Set[String])](
+      classOf[Axis]                          -> Set("xaxis", "yaxis"),
+      classOf[Marker]                        -> Set("marker"),
+      classOf[HoverLabel]                    -> Set("hoverlabel"),
+      classOf[HoverLabelFont]                -> Set("font"),
+      classOf[Font]                          -> Set("font"),
+      classOf[TextFont]                      -> Set("textfont"),
+      classOf[Line]                          -> Set("line"),
+      classOf[ColorBar]                      -> Set("colorbar"),
+      classOf[Legend]                        -> Set("legend"),
+      classOf[Annotation]                    -> Set("annotation"),
+      classOf[Shape]                         -> Set("shape"),
+      classOf[Title]                         -> Set("title"),
+      classOf[Margin]                        -> Set("margin"),
+      classOf[Domain]                        -> Set("domain"),
+      classOf[Polar]                         -> Set("polar"),
+      classOf[RadialAxis]                    -> Set("radialaxis"),
+      classOf[AngularAxis]                   -> Set("angularaxis"),
+      classOf[Grid]                          -> Set("grid"),
+      classOf[Scene]                         -> Set("scene"),
+      classOf[RangeSlider]                   -> Set("rangeslider"),
+      classOf[ColorAxis]                     -> Set("coloraxis"),
+      classOf[Bins]                          -> Set("xbins", "ybins"),
+      classOf[Cumulative]                    -> Set("cumulative"),
+      classOf[Contours]                      -> Set("contours"),
+      classOf[Connector]                     -> Set("connector"),
+      classOf[DirectionStyle]                -> Set("increasing", "decreasing"),
+      classOf[BarStyle]                      -> Set("increasing", "decreasing", "totals"),
+      classOf[Selection]                     -> Set("selected", "unselected"),
+      classOf[SelectionMarker]               -> Set("marker"),
+      classOf[SelectionTextFont]             -> Set("textfont"),
+      classOf[MarkerGradient]                -> Set("gradient"),
+      classOf[MeanLine]                      -> Set("meanline"),
+      classOf[ViolinBox]                     -> Set("box"),
+      classOf[FillPattern]                   -> Set("pattern"),
+      classOf[FillGradient]                  -> Set("fillgradient"),
+      classOf[Root]                          -> Set("root"),
+      classOf[Leaf]                          -> Set("leaf"),
+      classOf[Tiling]                        -> Set("tiling"),
+      classOf[PathBar]                       -> Set("pathbar"),
+      classOf[SankeyNode]                    -> Set("node"),
+      classOf[SankeyLink]                    -> Set("link"),
+      classOf[Lighting]                      -> Set("lighting"),
+      classOf[LegendGroupTitle]              -> Set("legendgrouptitle"),
+      classOf[SurfaceContours]               -> Set("contours"),
+      classOf[plotly.element.Error.Data]     -> Set("error_x", "error_y"),
+      classOf[plotly.element.Error.Percent]  -> Set("error_x", "error_y"),
+      classOf[plotly.element.Error.Constant] -> Set("error_x", "error_y"),
+      classOf[plotly.element.Error.Sqrt]     -> Set("error_x", "error_y")
+    )
+    // the barmode and bargap of polar subplots are layout attributes of barpolar traces
+    val extraAttributes = Map[Class[_], Set[String]](
+      classOf[Polar] -> SchemaTests.schema("traces")("barpolar")("layoutAttributes").obj.keySet.toSet
+    )
+    // subplots after the first one, like xaxis2 or polar3, are layout attributes like xaxis or polar
+    val layoutFields =
+      fieldNames(classOf[Layout]).filterNot(f => layoutAttributes(f.reverse.dropWhile(_.isDigit).reverse))
+    val unknown =
+      (classOf[Layout] -> layoutFields) +:
+        classes.map { case (cls, keys) =>
+          val objects = schemaObjects(keys)
+          assert(objects.nonEmpty, s"No schema objects found for $cls (${keys.mkString(", ")})")
+          val attributes = attributeNames(objects) ++ extraAttributes.getOrElse(cls, Set.empty)
+          cls -> fieldNames(cls).filterNot(attributes)
+        }
+    val issues = unknown.collect {
+      case (cls, fields) if fields.nonEmpty => s"${cls.getName}: ${fields.sorted.mkString(", ")}"
+    }
+    assert(issues.isEmpty, s"Fields that aren't plotly.js attributes:\n${issues.mkString("\n")}")
+  }
+
   test("Hover info elements should include the hoverinfo flags of all trace types") {
     val fromSchema = traceTypes
       .flatMap(SchemaTests.traceAttributes(_).get("hoverinfo"))
