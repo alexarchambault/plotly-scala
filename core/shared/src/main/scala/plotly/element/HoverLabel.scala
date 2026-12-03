@@ -15,7 +15,6 @@ import dataclass.{data, since}
     font: Option[HoverLabelFont] = None,
     align: Option[OneOrSeq[Alignment]] = None,
     namelength: Option[OneOrSeq[Int]] = None,
-    uirevision: Option[Element] = None,
     @since("0.8.6")
     showarrow: Option[Boolean] = None
 )
