@@ -18,22 +18,22 @@ object Symbol {
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Circle(open: Boolean = false, dot: Boolean = false) extends DotSymbol("circle", 0)
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Square(open: Boolean = false, dot: Boolean = false) extends DotSymbol("square", 1)
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Diamond(open: Boolean = false, dot: Boolean = false) extends DotSymbol("diamond", 2)
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Cross(open: Boolean = false, dot: Boolean = false) extends DotSymbol("cross", 3)
 
   // symbols added after the ones above, that don't have @data setters (deprecated anyway)

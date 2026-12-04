@@ -9,7 +9,7 @@ import dataclass.{data, since}
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Marker(
     size: Option[OneOrSeq[Double]] = None,
     color: Option[OneOrSeq[Color]] = None,
@@ -19,9 +19,8 @@ import dataclass.{data, since}
     outliercolor: Option[Color] = None,
     sizeref: Option[Double] = None,
     sizemode: Option[SizeMode] = None,
-    width: Option[OneOrSeq[Int]] = None,
     // the colors of the sectors of pie-like and hierarchical traces
-    @since("0.8.6")
+    @since("0.9.0")
     colors: Option[Seq[Color]] = None,
     // the color scale the numeric colors are mapped with, and its bounds
     colorscale: Option[ColorScale] = None,

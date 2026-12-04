@@ -286,9 +286,13 @@ class DocumentationTests extends munit.FunSuite {
       "its connector line has dash: 0, that isn't a dash style (and plotly-scala doesn't support autorange: reversed yet)",
     "financial/waterfall/2015-04-09-style-waterfall.html"    -> "deep sky blue isn't a valid color",
     "statistical/box/2015-08-11-fully-styled-box-plots.html" -> "cls (likely a typo for colors[i]) isn't a valid color",
-    "financial/funnel/2019-06-27-multi-funnelarea.html"      -> "its layout has showlegend: 'true', a string",
-    "financial/funnel/2019-06-27-stacked-funnel.html"        -> "its layout has showlegend: 'True', a string",
-    "financial/funnel/2019-06-27-funnelarea.html"            -> "its layout has showlegend: 'True', a string"
+    "basic/horizontal-bar/2015-07-08-colored-bar-chart.html" ->
+      "its markers have a width, that plotly.js doesn't have (likely meant for their line)",
+    "scientific/heatmap/2015-08-10-annotated-heatmap.html" ->
+      "its y axis has a width, height and autosize, that plotly.js only has at the top of the layout",
+    "financial/funnel/2019-06-27-multi-funnelarea.html" -> "its layout has showlegend: 'true', a string",
+    "financial/funnel/2019-06-27-stacked-funnel.html"   -> "its layout has showlegend: 'True', a string",
+    "financial/funnel/2019-06-27-funnelarea.html"       -> "its layout has showlegend: 'True', a string"
   )
 
   for {

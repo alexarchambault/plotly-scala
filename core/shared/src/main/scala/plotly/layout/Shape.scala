@@ -9,7 +9,7 @@ import plotly.element.{Color, Element, Line}
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Shape(
     `type`: Option[String] = None,
     xref: Option[String] = None,

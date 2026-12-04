@@ -105,6 +105,13 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(readFromString[Trace](json), scatter)
   }
 
+  test("Trace codec should read single HoverInfo elements back as themselves") {
+    val scatter = Scatter(Seq(1.0)).updated(hoverinfo = HoverInfo.X)
+    val json    = writeToString[Trace](scatter)
+    assertEquals(ujson.read(json).obj.get("hoverinfo"), Some(ujson.Str("x")))
+    assertEquals(readFromString[Trace](json), scatter)
+  }
+
   test("HistNorm codec should write HistNorm.Count as an empty string, and read legacy count values") {
     val histogram = Histogram(Seq(1.0, 2.0)).updated(histnorm = HistNorm.Count)
     val json      = writeToString[Trace](histogram)
@@ -355,7 +362,7 @@ class CodecsTests extends munit.FunSuite {
       polar = Polar().updated(
         sector = Seq(0.0, 180.0),
         gridshape = PolarGridShape.Linear,
-        barmode = BarMode.Overlay,
+        barmode = PolarBarMode.Overlay,
         radialaxis = RadialAxis().updated(range = (0.0, 5.0), angle = 45.0, side = RotationDirection.Clockwise),
         angularaxis = AngularAxis().updated(
           direction = RotationDirection.Clockwise,
@@ -689,6 +696,19 @@ class CodecsTests extends munit.FunSuite {
     assertEquals(color("#11aa2280"), Color.RGBA(17, 170, 34, 128 / 255.0))
     assertEquals(color("#1a20"), Color.RGBA(17, 170, 34, 0.0))
     for (invalid <- Seq("#", "#12", "#12345", "#1234567", "#123456789", "#ggg"))
+      assert(Try(color(invalid)).isFailure, invalid)
+  }
+
+  test("Color codec should read color functions whatever their case") {
+    def color(str: String): Color =
+      readFromString[Trace](s"""{"y": [1], "marker": {"color": "$str"}}""") match {
+        case s: Scatter => s.marker.flatMap(_.color).collect { case OneOrSeq.One(c) => c }.getOrElse(fail("no color"))
+        case other      => fail(s"Unexpected trace: $other")
+      }
+    assertEquals(color("RGB(1, 2, 3)"), Color.RGB(1, 2, 3))
+    assertEquals(color("Rgba(1, 2, 3, 0.5)"), Color.RGBA(1, 2, 3, 0.5))
+    assertEquals(color("HSL(120, 50%, 40%)"), Color.HSL(120, 50, 40))
+    for (invalid <- Seq("rgb(1, 2)", "rgb(1, 2, 3", "rgbx(1, 2, 3)", "rgba(1, 2, 3)", "hsl(a, 1, 2)"))
       assert(Try(color(invalid)).isFailure, invalid)
   }
 
