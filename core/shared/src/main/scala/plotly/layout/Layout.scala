@@ -10,7 +10,7 @@ import plotly.element._
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Layout(
     title: Option[Title] = None,
     legend: Option[Legend] = None,
@@ -44,7 +44,7 @@ import plotly.element._
     shapes: Option[Seq[Shape]] = None,
     @since("0.8.2")
     grid: Option[Grid] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     scattermode: Option[ScatterLayoutMode] = None,
     scattergap: Option[Double] = None,
     // in pixels (plotly.js also accepts a percentage of the bar width, like "25%")
@@ -58,7 +58,7 @@ import plotly.element._
     waterfallmode: Option[BoxMode] = None,
     waterfallgap: Option[Double] = None,
     waterfallgroupgap: Option[Double] = None,
-    funnelmode: Option[BarMode] = None,
+    funnelmode: Option[FunnelMode] = None,
     funnelgap: Option[Double] = None,
     funnelgroupgap: Option[Double] = None,
     funnelareacolorway: Option[Seq[Color]] = None,

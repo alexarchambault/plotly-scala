@@ -9,10 +9,10 @@ import dataclass.{data, since}
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class TextFont(
     family: Option[String] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     color: Option[OneOrSeq[Color]] = None,
     size: Option[OneOrSeq[Double]] = None,
     weight: Option[FontWeight] = None,

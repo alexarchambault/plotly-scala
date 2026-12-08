@@ -12,7 +12,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Selection(
     marker: Option[SelectionMarker] = None,
     textfont: Option[SelectionTextFont] = None
@@ -27,7 +27,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class SelectionMarker(
     color: Option[Color] = None,
     opacity: Option[Double] = None,
@@ -41,7 +41,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class SelectionTextFont(
     color: Option[Color] = None
 )

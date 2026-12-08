@@ -10,7 +10,7 @@ import plotly.element._
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Axis(
     title: Option[Title] = None,
     showgrid: Option[Boolean] = None,
@@ -47,10 +47,6 @@ import plotly.element._
     automargin: Option[Boolean] = None,
     @since("0.8.0")
     rangeslider: Option[RangeSlider] = None,
-    @since("0.8.2")
-    width: Option[Int] = None,
-    height: Option[Int] = None,
-    autosize: Option[Boolean] = None,
     @since("0.8.5")
     tickformat: Option[String] = None,
     fixedrange: Option[Boolean] = None

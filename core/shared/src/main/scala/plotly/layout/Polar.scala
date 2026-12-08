@@ -11,7 +11,7 @@ import plotly.element._
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Polar(
     domain: Option[Domain] = None,
     // the angular extent of the subplot, in degrees, like Seq(0.0, 180.0) for a half circle
@@ -23,6 +23,6 @@ import plotly.element._
     angularaxis: Option[AngularAxis] = None,
     gridshape: Option[PolarGridShape] = None,
     // how the bars of barpolar traces are drawn: stacked or overlaid
-    barmode: Option[BarMode] = None,
+    barmode: Option[PolarBarMode] = None,
     bargap: Option[Double] = None
 )

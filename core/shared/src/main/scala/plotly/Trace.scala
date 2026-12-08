@@ -14,7 +14,7 @@ sealed abstract class Trace extends Product with Serializable
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Scatter(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -39,7 +39,7 @@ sealed abstract class Trace extends Product with Serializable
     groupnorm: Option[GroupNorm] = None,
     @since("0.8.2")
     hovertemplate: Option[OneOrSeq[String]] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     visible: Option[Visible] = None,
     legend: Option[String] = None,
     legendgroup: Option[String] = None,
@@ -98,7 +98,7 @@ object Scatter {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Box(
     y: Option[Sequence] = None,
     x: Option[Sequence] = None,
@@ -115,7 +115,7 @@ object Scatter {
     showlegend: Option[Boolean] = None,
     @since("0.8.2")
     hovertemplate: Option[OneOrSeq[String]] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     visible: Option[Visible] = None,
     legend: Option[String] = None,
     legendgroup: Option[String] = None,
@@ -187,7 +187,7 @@ object Box {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Image(
     z: Option[Seq[Seq[Seq[Double]]]] = None,
     x0: Option[Element] = None,
@@ -209,7 +209,7 @@ object Box {
     zmax: Option[Seq[Double]] = None,
     zmin: Option[Seq[Double]] = None,
     hoverlabel: Option[HoverLabel] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     visible: Option[Visible] = None,
     legend: Option[String] = None,
     legendrank: Option[Double] = None,
@@ -229,7 +229,7 @@ object Box {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Bar(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -249,7 +249,7 @@ object Box {
     base: Option[OneOrSeq[Double]] = None,
     @since("0.8.2")
     hovertemplate: Option[OneOrSeq[String]] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     visible: Option[Visible] = None,
     legend: Option[String] = None,
     legendgroup: Option[String] = None,
@@ -303,7 +303,7 @@ object Box {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Histogram(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -321,7 +321,7 @@ object Box {
     @since("0.8.5")
     yaxis: Option[AxisReference] = None,
     hovertext: Option[OneOrSeq[String]] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     visible: Option[Visible] = None,
     legend: Option[String] = None,
     legendgroup: Option[String] = None,
@@ -382,7 +382,7 @@ object Histogram {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Surface(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -391,7 +391,7 @@ object Histogram {
     opacity: Option[Double] = None,
     @since("0.8.2")
     hovertemplate: Option[OneOrSeq[String]] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     visible: Option[Visible] = None,
     legend: Option[String] = None,
     legendgroup: Option[String] = None,
@@ -441,7 +441,7 @@ object Histogram {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Heatmap(
     y: Option[Sequence] = None,
     x: Option[Sequence] = None,
@@ -453,7 +453,7 @@ object Histogram {
     @since("0.8.2")
     hovertemplate: Option[OneOrSeq[String]] = None,
     hoverongaps: Option[Boolean] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     connectgaps: Option[Boolean] = None,
     zsmooth: Option[ZSmooth] = None,
     zmin: Option[Double] = None,
@@ -523,7 +523,7 @@ object Heatmap {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Candlestick(
     x: Option[Sequence] = None,
     close: Option[Sequence] = None,
@@ -535,7 +535,7 @@ object Heatmap {
     line: Option[Line] = None,
     xaxis: Option[AxisReference] = None,
     yaxis: Option[AxisReference] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     visible: Option[Visible] = None,
     legend: Option[String] = None,
     legendgroup: Option[String] = None,
@@ -573,7 +573,7 @@ object Heatmap {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Pie(
     values: Option[Sequence] = None,
     labels: Option[Sequence] = None,
@@ -623,7 +623,7 @@ object Heatmap {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Contour(
     z: Option[Sequence] = None,
     x: Option[Sequence] = None,
@@ -706,7 +706,7 @@ object Contour {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Histogram2d(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -774,7 +774,7 @@ object Histogram2d {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Histogram2dContour(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -842,7 +842,7 @@ object Histogram2dContour {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Violin(
     y: Option[Sequence] = None,
     x: Option[Sequence] = None,
@@ -911,7 +911,7 @@ object Violin {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Waterfall(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -989,7 +989,7 @@ object Waterfall {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Funnel(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -1060,7 +1060,7 @@ object Funnel {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class FunnelArea(
     values: Option[Sequence] = None,
     labels: Option[Sequence] = None,
@@ -1112,7 +1112,7 @@ object FunnelArea {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Ohlc(
     x: Option[Sequence] = None,
     open: Option[Sequence] = None,
@@ -1167,7 +1167,7 @@ object Ohlc {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Scatter3d(
     x: Option[Sequence] = None,
     y: Option[Sequence] = None,
@@ -1222,7 +1222,7 @@ object Scatter3d {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class ScatterPolar(
     r: Option[Sequence] = None,
     theta: Option[Sequence] = None,
@@ -1281,7 +1281,7 @@ object ScatterPolar {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class ScatterPolarGl(
     r: Option[Sequence] = None,
     theta: Option[Sequence] = None,
@@ -1339,7 +1339,7 @@ object ScatterPolarGl {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class BarPolar(
     r: Option[Sequence] = None,
     theta: Option[Sequence] = None,
@@ -1402,7 +1402,7 @@ object BarPolar {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Sunburst(
     labels: Option[Sequence] = None,
     parents: Option[Sequence] = None,
@@ -1461,7 +1461,7 @@ object Sunburst {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Treemap(
     labels: Option[Sequence] = None,
     parents: Option[Sequence] = None,
@@ -1519,7 +1519,7 @@ object Treemap {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Icicle(
     labels: Option[Sequence] = None,
     parents: Option[Sequence] = None,
@@ -1578,7 +1578,7 @@ object Icicle {
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Sankey(
     node: Option[SankeyNode] = None,
     link: Option[SankeyLink] = None,

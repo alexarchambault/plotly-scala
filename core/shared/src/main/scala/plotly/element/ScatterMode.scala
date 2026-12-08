@@ -6,7 +6,7 @@ import dataclass.data
 @data(
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use copy instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class ScatterMode(flags: Set[ScatterMode.Flag])
 
 object ScatterMode {

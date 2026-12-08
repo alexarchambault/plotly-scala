@@ -14,7 +14,7 @@ import plotly.element._
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class ColorAxis(
     colorscale: Option[ColorScale] = None,
     autocolorscale: Option[Boolean] = None,

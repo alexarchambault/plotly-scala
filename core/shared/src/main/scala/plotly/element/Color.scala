@@ -10,13 +10,13 @@ object Color {
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class RGBA(r: Int, g: Int, b: Int, alpha: Double) extends Color
 
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class StringColor(color: String) extends Color
 
   object StringColor {
@@ -177,13 +177,13 @@ object Color {
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class RGB(r: Int, g: Int, b: Int) extends Color
 
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class HSL(h: Int, s: Int, l: Int) extends Color
 
   /** A number, mapped to a color by the color scale of the marker or line it's the color of (see
@@ -192,6 +192,6 @@ object Color {
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class Number(value: Double) extends Color
 }

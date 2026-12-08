@@ -10,7 +10,7 @@ import dataclass.data
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class FillGradient(
     `type`: Option[GradientType] = None,
     colorscale: Option[ColorScale] = None,

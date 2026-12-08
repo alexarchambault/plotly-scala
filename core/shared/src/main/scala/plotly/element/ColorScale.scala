@@ -7,11 +7,11 @@ object ColorScale {
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class CustomScale(values: Seq[(Double, Color)]) extends ColorScale
   @data(
     deprecatedSetters = true,
     deprecatedSettersMessage = "Use copy instead",
-    deprecatedSettersSince = "0.8.6"
+    deprecatedSettersSince = "0.9.0"
   ) final case class NamedScale(name: String) extends ColorScale
 }

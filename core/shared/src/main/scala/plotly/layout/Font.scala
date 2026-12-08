@@ -10,12 +10,12 @@ import plotly.element._
   nullOptionCopyMethodName = "updated",
   deprecatedSetters = true,
   deprecatedSettersMessage = "Use updated instead",
-  deprecatedSettersSince = "0.8.6"
+  deprecatedSettersSince = "0.9.0"
 ) final case class Font(
     size: Option[Double] = None,
     family: Option[String] = None,
     color: Option[Color] = None,
-    @since("0.8.6")
+    @since("0.9.0")
     weight: Option[FontWeight] = None,
     style: Option[FontStyle] = None,
     variant: Option[FontVariant] = None,
