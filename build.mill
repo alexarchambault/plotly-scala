@@ -426,6 +426,40 @@ object demo extends ScalaJSModule, SbtModule {
     PathRef(dest)
   }
 
+  def notebookSources      = Task.Sources("notebooks")
+  def jupyterPyproject     = Task.Source(BuildCtx.workspaceRoot / "jupyter" / "pyproject.toml")
+  def jupyterPythonVersion = Task.Source(BuildCtx.workspaceRoot / "jupyter" / ".python-version")
+
+  /** The notebooks under `demo/notebooks`, rendered to HTML with `jupyter nbconvert` */
+  def renderedNotebooks = Task {
+    val _         = (jupyterPyproject(), dev.jupyterLock(), jupyterPythonVersion())
+    val notebooks = for {
+      root <- notebookSources().map(_.path)
+      if os.exists(root)
+      file <- os.walk(root)
+      if os.isFile(file) && file.ext == "ipynb"
+    } yield file
+    val dest = Task.dest
+    if (notebooks.nonEmpty)
+      BuildCtx.withFilesystemCheckerDisabled {
+        os.proc(
+          DevTools.uv,
+          "run",
+          "--project",
+          BuildCtx.workspaceRoot / "jupyter",
+          "--frozen",
+          "jupyter",
+          "nbconvert",
+          "--to",
+          "html",
+          "--output-dir",
+          dest,
+          notebooks
+        ).call(cwd = BuildCtx.workspaceRoot, stdout = os.Inherit)
+      }
+    PathRef(dest)
+  }
+
   private def site(report: Task[mill.scalajslib.api.Report]) = Task.Anon {
     val dest    = Task.dest
     val linkDir = report().dest.path
@@ -434,6 +468,9 @@ object demo extends ScalaJSModule, SbtModule {
     os.copy(jsDeps().path, dest / "plotly-demo-jsdeps.js")
     for (res <- resources().map(_.path) if os.exists(res))
       os.copy(res, dest, mergeFolders = true)
+    val notebooksDir = renderedNotebooks().path
+    if (os.list(notebooksDir).nonEmpty)
+      os.copy(notebooksDir, dest / "notebooks", createFolders = true)
     PathRef(dest)
   }
 
