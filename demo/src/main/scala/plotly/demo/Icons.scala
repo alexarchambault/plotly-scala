@@ -122,6 +122,10 @@ object Icons {
     "0 0 16 16"
   )
 
+  val notebook = stroked(
+    """<path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M16 2v20"/>"""
+  )
+
   val book = stroked(
     """<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>"""
   )

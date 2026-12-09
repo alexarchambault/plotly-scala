@@ -293,6 +293,7 @@ import scalatags.JsDom.tags2
       span(`class` := "pill", "v" + Properties.version),
       div(
         `class` := "topbar-links",
+        a(href := "notebooks/plotly-scala.html", raw(Icons.notebook), span("Notebook")),
         a(href := "https://javadoc.io/doc/org.plotly-scala/plotly-render_2.13", raw(Icons.book), span("API docs")),
         a(href := "https://plotly.com/javascript/", raw(Icons.external), span("plotly.js")),
         a(href := repoUrl, raw(Icons.github), span("GitHub"))
