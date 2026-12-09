@@ -14,7 +14,7 @@ It can be used from [Almond](https://almond.sh) Jupyter notebooks, from [Scala C
 
 It runs demos of the plotly.js documentation and validates its classes and enums against the plotly.js schema during its tests, to ensure that it is fine with all their features. That allows it to reliably cover a wide range of the plotly.js features - namely, all the examples of the supported sections of the plotly.js documentation are guaranteed to be fine.
 
-It is published for Scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version), for the JVM, Scala.js 1.x, and Scala Native 0.5.x. On the JVM, it requires Java 8 or later on Scala 2, and Java 11 or later on Scala 3.
+It is published for Scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version), for the JVM and Scala.js 1.x, and for Scala Native 0.5.x on Scala 3 only. On the JVM, it requires Java 8 or later on Scala 2, and Java 11 or later on Scala 3.
 
 ## Table of contents
 
@@ -40,8 +40,8 @@ Latest version: [![Maven Central](https://img.shields.io/maven-central/v/org.plo
 | Module | Platforms | Purpose |
 | --- | --- | --- |
 | `plotly-almond` | JVM | Display interactive plots in [Almond](https://almond.sh) Jupyter notebooks (depends on `plotly-render` and `plotly-core`) |
-| `plotly-render` | JVM, Scala.js, Scala Native | Render plots to HTML / open them in a browser (JVM, Scala Native) or plot into DOM elements (Scala.js), plus [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala) JSON codecs in `plotly.Codecs` (depends on `plotly-core`) |
-| `plotly-core` | JVM, Scala.js, Scala Native | Core data model (`Trace`, `Layout`, `Config`, `plotly.element.*`), with no JSON or rendering dependencies |
+| `plotly-render` | JVM, Scala.js, Scala Native (Scala 3 only) | Render plots to HTML / open them in a browser (JVM, Scala Native) or plot into DOM elements (Scala.js), plus [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala) JSON codecs in `plotly.Codecs` (depends on `plotly-core`) |
+| `plotly-core` | JVM, Scala.js, Scala Native (Scala 3 only) | Core data model (`Trace`, `Layout`, `Config`, `plotly.element.*`), with no JSON or rendering dependencies |
 
 ## Quick start
 
@@ -202,7 +202,7 @@ Then plot to an HTML file as in the JVM [Scala CLI](#jvm-script-or-repl) example
 
 ### From Scala Native
 
-Add the corresponding dependency to your project, like
+Scala Native is only supported on Scala 3. Add the corresponding dependency to your project, like
 ```scala
 libraryDependencies += "org.plotly-scala" %%% "plotly-render" % "0.9.0"
 ```

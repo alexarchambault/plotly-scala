@@ -54,6 +54,8 @@ object Versions {
 }
 
 val scalaVersions = Seq(Versions.scala213, Versions.scala212, Versions.scala3)
+// Scala Native support is only offered for Scala 3
+val nativeScalaVersions = Seq(Versions.scala3)
 
 object Deps {
   def almondScalaApi = mvn"sh.almond::jupyter-api:0.14.5"
@@ -65,15 +67,13 @@ object Deps {
   def scalatags      = mvn"com.lihaoyi::scalatags::0.13.1"
   def ujson          = mvn"com.lihaoyi::ujson:4.4.3"
 
-  // sv: the Scala version (Scala 2 and Scala 3 don't use the same jsoniter-scala version on the
-  // JVM and Scala.js). On Scala Native, jsoniterScala2 isn't published for Scala Native 0.5, and
-  // Java 8 doesn't matter, so the latest version is used for all Scala versions.
-  def jsoniterCore(sv: String, isNative: Boolean = false) =
-    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core::${jsoniterVersion(sv, isNative)}"
-  def jsoniterMacros(sv: String, isNative: Boolean = false) =
-    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros::${jsoniterVersion(sv, isNative)}"
-  private def jsoniterVersion(sv: String, isNative: Boolean) =
-    if (sv.startsWith("2.") && !isNative) Versions.jsoniterScala2 else Versions.jsoniterScala
+  // sv: the Scala version (Scala 2 and Scala 3 don't use the same jsoniter-scala version)
+  def jsoniterCore(sv: String) =
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core::${jsoniterVersion(sv)}"
+  def jsoniterMacros(sv: String) =
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros::${jsoniterVersion(sv)}"
+  private def jsoniterVersion(sv: String) =
+    if (sv.startsWith("2.")) Versions.jsoniterScala2 else Versions.jsoniterScala
 
   def scalaReflect(sv: String) = mvn"org.scala-lang:scala-reflect:$sv"
 
@@ -232,6 +232,9 @@ trait PublishedJs extends Published, ScalaJSModule {
 
 trait PublishedNative extends Published, ScalaNativeModule {
   def scalaNativeVersion = Versions.scalaNative
+  // the version ranges of the scala-2.13+ like source directories are computed from all the
+  // Scala versions, not only from nativeScalaVersions, so that Scala 3 gets the scala-2.13+ ones
+  override val crossScalaVersionsRangeAllVersions: Seq[String] = scalaVersions
 }
 
 // sbt-crossproject-like layout: foo/shared/src/main/scala, foo/jvm/src/main/scala, …, along
@@ -257,7 +260,7 @@ object core extends Module {
   object js extends Cross[Js](scalaVersions)
   trait Js  extends PublishedJs, Platform, Core
 
-  object native extends Cross[Native](scalaVersions)
+  object native extends Cross[Native](nativeScalaVersions)
   trait Native  extends PublishedNative, Platform, Core
 }
 
@@ -297,15 +300,15 @@ object render extends Module {
     def compileMvnDeps = Seq(Deps.jsoniterMacros(scalaVersion()))
   }
 
-  object native extends Cross[Native](scalaVersions)
+  object native extends Cross[Native](nativeScalaVersions)
   trait Native  extends PublishedNative, Platform {
     def moduleDeps = Seq(core.native())
     // No plotly.js webjar, unlike on the JVM: Scala Native binaries only have the resources
     // embedded in them, and never those under META-INF/ (where the webjar has plotly.min.js) with
     // the default settings. So Plotly.plotlyMinJs, and Plotly.plot with useCdn = false, fail
     // unless users embed plotly.min.js themselves.
-    def mvnDeps        = Seq(Deps.jsoniterCore(scalaVersion(), isNative = true))
-    def compileMvnDeps = Seq(Deps.jsoniterMacros(scalaVersion(), isNative = true))
+    def mvnDeps        = Seq(Deps.jsoniterCore(scalaVersion()))
+    def compileMvnDeps = Seq(Deps.jsoniterMacros(scalaVersion()))
 
     // the properties that the JVM reads from plotly/plotly-scala.properties in the resources,
     // that Scala Native binaries don't have unless they embed resources
@@ -562,16 +565,9 @@ object dev extends Module {
   /** The modules we publish, for all the Scala versions */
   def publishedModules: Seq[PublishModule] =
     scalaVersions.flatMap { sv =>
-      Seq(
-        core.jvm(sv),
-        core.js(sv),
-        core.native(sv),
-        render.jvm(sv),
-        render.js(sv),
-        render.native(sv),
-        almond(sv)
-      )
-    }
+      Seq(core.jvm(sv), core.js(sv), render.jvm(sv), render.js(sv), almond(sv))
+    } ++
+      nativeScalaVersions.flatMap(sv => Seq(core.native(sv), render.native(sv)))
 
   /** A Maven repository with all the modules of [[publishedModules]] */
   def localRepo: T[PathRef] = {
