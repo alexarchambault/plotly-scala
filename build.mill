@@ -26,8 +26,11 @@ object Versions {
   // the Scala 3 LTS, so that the library can be used from any later Scala 3 version
   def scala3  = "3.3.9"
   def scalaJs = "1.23.0"
-  // a snapshot, for the nullOptionBuilderMethodName and nullOptionCopyMethodName @data arguments
-  def dataClass     = "0.3.2-SNAPSHOT"
+  // a snapshot, for the nullOptionBuilderMethodName and nullOptionCopyMethodName @data arguments,
+  // pinned to a timestamped build (rather than 0.3.2-SNAPSHOT), so that the build doesn't change
+  // when a new snapshot is published, and so that coursier doesn't have to refresh the
+  // maven-metadata.xml of the snapshot (concurrent refreshes of it make it fail now and then)
+  def dataClass     = "0.3.2-20261209.003232-3"
   def plotlyJs      = "4.1.0"
   def jsoniterScala = "2.45.0"
 
