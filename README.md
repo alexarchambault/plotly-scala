@@ -10,11 +10,11 @@ Scala bindings for [plotly.js](https://plotly.com/javascript/)
 
 *plotly-scala* is a Scala library able to output JSON that can be passed to [plotly.js](https://plotly.com/javascript/) (it currently targets plotly.js 4.x). Its classes closely follow the API of plotly.js, so that one can use plotly-scala by following the [documentation](https://plotly.com/javascript/) of plotly.js. These classes can be converted to JSON, that can be fed directly to plotly.js.
 
-It can be used from [Almond](https://almond.sh) Jupyter notebooks, from [Scala CLI](https://scala-cli.virtuslab.org/) or [Mill](https://mill-build.org/) (on both the JVM and Scala.js), or from other Scala build tools and REPLs, to plot things straightaway in a notebook or in the browser.
+It can be used from [Almond](https://almond.sh) Jupyter notebooks, from [Scala CLI](https://scala-cli.virtuslab.org/) or [Mill](https://mill-build.org/) (on the JVM, Scala.js, and [Scala Native](https://scala-native.org)), or from other Scala build tools and REPLs, to plot things straightaway in a notebook or in the browser.
 
 It runs demos of the plotly.js documentation and validates its classes and enums against the plotly.js schema during its tests, to ensure that it is fine with all their features. That allows it to reliably cover a wide range of the plotly.js features - namely, all the examples of the supported sections of the plotly.js documentation are guaranteed to be fine.
 
-It is published for Scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version). On the JVM, it requires Java 8 or later on Scala 2, and Java 11 or later on Scala 3.
+It is published for Scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version), for the JVM, Scala.js 1.x, and Scala Native 0.5.x. On the JVM, it requires Java 8 or later on Scala 2, and Java 11 or later on Scala 3.
 
 ## Table of contents
 
@@ -24,6 +24,7 @@ It is published for Scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that
    - [From Scala CLI](#from-scala-cli)
    - [From Mill](#from-mill)
    - [From sbt or Ammonite](#from-sbt-or-ammonite)
+   - [From Scala Native](#from-scala-native)
    - [Constructing and updating plots](#constructing-and-updating-plots)
    - [Raw plotly.js figures](#raw-plotlyjs-figures)
 3. [Rationale](#rationale)
@@ -39,8 +40,8 @@ Latest version: [![Maven Central](https://img.shields.io/maven-central/v/org.plo
 | Module | Platforms | Purpose |
 | --- | --- | --- |
 | `plotly-almond` | JVM | Display interactive plots in [Almond](https://almond.sh) Jupyter notebooks (depends on `plotly-render` and `plotly-core`) |
-| `plotly-render` | JVM, Scala.js | Render plots to HTML / open them in a browser (JVM) or plot into DOM elements (Scala.js), plus [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala) JSON codecs in `plotly.Codecs` (depends on `plotly-core`) |
-| `plotly-core` | JVM, Scala.js | Core data model (`Trace`, `Layout`, `Config`, `plotly.element.*`), with no JSON or rendering dependencies |
+| `plotly-render` | JVM, Scala.js, Scala Native | Render plots to HTML / open them in a browser (JVM, Scala Native) or plot into DOM elements (Scala.js), plus [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala) JSON codecs in `plotly.Codecs` (depends on `plotly-core`) |
+| `plotly-core` | JVM, Scala.js, Scala Native | Core data model (`Trace`, `Layout`, `Config`, `plotly.element.*`), with no JSON or rendering dependencies |
 
 ## Quick start
 
@@ -199,6 +200,23 @@ import plotly._, element._, layout._, Plotly._
 ```
 Then plot to an HTML file as in the JVM [Scala CLI](#jvm-script-or-repl) example.
 
+### From Scala Native
+
+Add the corresponding dependency to your project, like
+```scala
+libraryDependencies += "org.plotly-scala" %%% "plotly-render" % "0.9.0"
+```
+(or `mvn"org.plotly-scala::plotly-render::0.9.0"` with Mill, `//> using dep org.plotly-scala::plotly-render::0.9.0` with Scala CLI).
+
+The `plotly.Plotly` methods are the same as on the JVM: plots can be written to HTML files, opened in a browser (with `open` on macOS, `xdg-open` on Linux, `start` on Windows), and turned into JavaScript snippets, like
+```scala
+import plotly._, element._, layout._, Plotly._
+
+Seq(Scatter(Seq(1, 2, 3), Seq(4, 1, 3))).plot("plot.html", Layout().updated(title = "Curve"))
+```
+
+On Scala Native, the HTML files load plotly.js from its CDN. Unlike on the JVM, plotly.js isn't bundled with the library, so `useCdn = false` and `Plotly.plotlyMinJs` fail, unless the binary embeds plotly.min.js as a resource, at `META-INF/resources/webjars/plotly.js-dist-min/<version>/plotly.min.js` (where the `org.webjars.npm:plotly.js-dist-min` webjar puts it). The conversions from `java.time` values aren't available either, as Scala Native doesn't have `java.time` (like Scala.js).
+
 ### Constructing and updating plots
 
 `updated`, available on Scala 2 and Scala 3, returns a copy of a trace or layout element with the fields passed to it updated, and the other ones left unchanged. Unlike `copy`, it takes the values of optional fields as is, without wrapping them in `Some(…)`, and several fields can be set at once, like
@@ -237,7 +255,7 @@ plotly.Plotly.plotJson("plot", figure)
 // or via Plotly.newPlot / Plotly.react
 plotly.Plotly.react.fromJson("plot", figure)
 
-// on the JVM, writing an HTML file and opening it in a browser
+// on the JVM or Scala Native, writing an HTML file and opening it in a browser
 plotly.Plotly.plotJson("plot.html", figure, title = "Flows")
 // or get the JavaScript plotting it in a div element with id 'plot'
 plotly.Plotly.jsSnippetFromJson("plot", figure)

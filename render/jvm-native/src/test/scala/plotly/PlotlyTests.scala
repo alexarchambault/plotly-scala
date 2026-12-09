@@ -23,6 +23,15 @@ class PlotlyTests extends munit.FunSuite {
     assert(js.contains("\"name\":\"\\u003c/script>\\u003cscript>alert(1)\\u003c/script>\""))
   }
 
+  test("plotlyVersion is the plotly.js version, used in the CDN URL") {
+    assert(Plotly.plotlyVersion.matches("[0-9]+\\.[0-9]+\\.[0-9]+.*"), Plotly.plotlyVersion)
+    withTempDir { dir =>
+      val f    = Plotly.plot(dir.resolve("plot.html").toString, Seq(Scatter(Seq(1.0))), Layout(), openInBrowser = false)
+      val html = new String(Files.readAllBytes(f.toPath), StandardCharsets.UTF_8)
+      assert(html.contains(s"https://cdn.plot.ly/plotly-${Plotly.plotlyVersion}.min.js"))
+    }
+  }
+
   private def withTempDir[T](f: Path => T): T = {
     val dir = Files.createTempDirectory("plotly-scala-tests")
     try f(dir)

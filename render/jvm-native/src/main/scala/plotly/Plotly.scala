@@ -1,6 +1,5 @@
 package plotly
 
-import java.awt.Desktop
 import java.io.{ByteArrayOutputStream, File, InputStream}
 import java.util.Locale
 
@@ -10,7 +9,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{FileAlreadyExistsException, Files, StandardOpenOption}
 
 import com.github.plokhotnyuk.jsoniter_scala.core.{writeToString, JsonValueCodec}
-import plotly.internals.{Properties, RawJson}
+import plotly.internals.{DesktopBrowser, Properties, RawJson}
 
 import scala.annotation.tailrec
 
@@ -109,6 +108,14 @@ object Plotly {
   def plotlyVersion: String =
     Properties.plotlyJsVersion
 
+  /** The content of plotly.min.js, read from the resources, where the `org.webjars.npm:plotly.js-dist-min`
+    * webjar puts it
+    *
+    * On Scala Native, this webjar isn't a dependency of plotly-scala, and resources are only
+    * available if they're embedded in the binary, which never embeds those under `META-INF/` (where
+    * the webjar puts plotly.min.js) with the default settings: this fails unless plotly.min.js is
+    * embedded at the path the webjar puts it.
+    */
   def plotlyMinJs: String = {
     var is: InputStream = null
     try {
@@ -116,7 +123,10 @@ object Plotly {
         s"META-INF/resources/webjars/plotly.js-dist-min/$plotlyVersion/plotly.min.js"
       )
       if (is == null)
-        throw new Exception(s"plotly.min.js resource not found")
+        throw new Exception(
+          "plotly.min.js resource not found (on Scala Native, it has to be embedded in the binary, " +
+            "or plotly.js can be loaded from its CDN, with useCdn = true)"
+        )
 
       new String(readFully(is), "UTF-8")
     } finally {
@@ -261,10 +271,6 @@ object Plotly {
   private def openFileInBrowser(f: File): Unit = {
     val path = f.getAbsolutePath
 
-    lazy val desktopOpt =
-      if (Desktop.isDesktopSupported) Some(Desktop.getDesktop).filter(_.isSupported(Desktop.Action.BROWSE))
-      else None
-
     def run(cmd: Seq[String]): Unit = {
       val exitCode = sys.process.Process(cmd).!
       if (exitCode != 0)
@@ -276,10 +282,10 @@ object Plotly {
       case Some(mac) if mac.startsWith("mac") =>
         run(Seq("open", path))
       case Some(win) if win.startsWith("windows") =>
-        desktopOpt match {
+        DesktopBrowser.browse match {
           // cmd is only a fallback, as it interprets characters like & or ^ in paths
-          case Some(desktop) =>
-            desktop.browse(f.toURI)
+          case Some(browse) =>
+            browse(f.toURI)
           case None =>
             // the empty argument is the title of the window, that start expects before
             // the (quoted, if it contains spaces) path
@@ -288,9 +294,9 @@ object Plotly {
       case Some(lin) if lin.contains("linux") || lin.contains("bsd") =>
         run(Seq("xdg-open", path))
       case _ =>
-        desktopOpt match {
-          case Some(desktop) =>
-            desktop.browse(f.toURI)
+        DesktopBrowser.browse match {
+          case Some(browse) =>
+            browse(f.toURI)
           case None =>
             Console.err.println(s"Don't know how to open $path")
         }
