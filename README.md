@@ -6,7 +6,7 @@ Scala bindings for [plotly.js](https://plotly.com/javascript/)
 [![Maven Central](https://img.shields.io/maven-central/v/org.plotly-scala/plotly-render_2.13.svg)](https://central.sonatype.com/artifact/org.plotly-scala/plotly-render_2.13)
 [![Scaladoc](https://javadoc.io/badge2/org.plotly-scala/plotly-render_2.13/scaladoc.svg)](https://javadoc.io/doc/org.plotly-scala/plotly-render_2.13)
 
-[Demo](https://alexarchambault.github.io/plotly-scala/) · [Almond demo notebook](demo/notebooks/plotly-scala.ipynb)
+[Demo](https://alexarchambault.github.io/plotly-scala/) ([`main`](https://alexarchambault.github.io/plotly-scala/main/)) · [Almond demo notebook](https://alexarchambault.github.io/plotly-scala/notebooks/plotly-scala.html) ([`main`](https://alexarchambault.github.io/plotly-scala/main/notebooks/plotly-scala.html) · [nbviewer](https://nbviewer.org/github/alexarchambault/plotly-scala/blob/main/demo/notebooks/plotly-scala.ipynb) · [GitHub](demo/notebooks/plotly-scala.ipynb))
 
 *plotly-scala* is a Scala library able to output JSON that can be passed to [plotly.js](https://plotly.com/javascript/) (it currently targets plotly.js 4.x). Its classes closely follow the API of plotly.js, so that one can use plotly-scala by following the [documentation](https://plotly.com/javascript/) of plotly.js. These classes can be converted to JSON, that can be fed directly to plotly.js.
 
@@ -82,7 +82,7 @@ If you're using [JupyterLab](https://jupyterlab.readthedocs.io/en/stable/), inst
 pip install "plotly>=7.1"
 ```
 
-See [demo/notebooks/plotly-scala.ipynb](demo/notebooks/plotly-scala.ipynb) for a full notebook of examples.
+See the full Almond demo notebook rendered on [GitHub Pages](https://alexarchambault.github.io/plotly-scala/notebooks/plotly-scala.html) ([`main`](https://alexarchambault.github.io/plotly-scala/main/notebooks/plotly-scala.html)) or [nbviewer](https://nbviewer.org/github/alexarchambault/plotly-scala/blob/main/demo/notebooks/plotly-scala.ipynb), or open [demo/notebooks/plotly-scala.ipynb](demo/notebooks/plotly-scala.ipynb) on GitHub.
 
 ### From Scala CLI
 
@@ -287,7 +287,7 @@ plotly-scala supports the features illustrated in the following sections of the 
 
 It also supports [violin](https://plotly.com/javascript/violin/) and [icicle](https://plotly.com/javascript/icicle-charts/) traces, whose examples in the plotly.js documentation load their data from external files, so that the tests can't run them.
 
-Many of these are illustrated on the [demo](https://alexarchambault.github.io/plotly-scala/) page and in the [Almond demo notebook](demo/notebooks/plotly-scala.ipynb).
+Many of these are illustrated on the [demo](https://alexarchambault.github.io/plotly-scala/) page ([`main`](https://alexarchambault.github.io/plotly-scala/main/)) and in the Almond demo notebook ([GitHub Pages](https://alexarchambault.github.io/plotly-scala/notebooks/plotly-scala.html) · [`main`](https://alexarchambault.github.io/plotly-scala/main/notebooks/plotly-scala.html) · [nbviewer](https://nbviewer.org/github/alexarchambault/plotly-scala/blob/main/demo/notebooks/plotly-scala.ipynb) · [source](demo/notebooks/plotly-scala.ipynb)).
 
 ## Adding support for extra plotly.js features
 
