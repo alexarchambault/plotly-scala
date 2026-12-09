@@ -7,6 +7,15 @@ on:
     - "v*"
   pull_request:
 
+env:
+  # Only download what's missing from the coursier cache, without checking for updates of
+  # changing artifacts. Our snapshot dependencies are pinned to timestamped builds (see
+  # Versions in build.mill), but when the POM of such a build isn't in the (restored) cache yet,
+  # coursier (as of 2.1.27) falls back to the maven-metadata.xml of the snapshot, and the
+  # latest build it lists, refreshing it concurrently from several modules, which makes
+  # resolution fail now and then (NoSuchFileException on that maven-metadata.xml).
+  COURSIER_MODE: missing
+
 jobs:
   test:
     runs-on: ubuntu-latest
