@@ -49,6 +49,70 @@ jobs:
     - uses: coursier/cache-action@v9
     - run: scripts/ci-mill.sh demo.fullSite
 
+  gh-pages:
+    if: github.event_name == 'push' && github.repository == 'alexarchambault/plotly-scala'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0 # the version is computed from git tags
+    - uses: coursier/cache-action@v9
+    - name: Build and publish demo site
+      run: |
+        set -euo pipefail
+
+        if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+          is_release=true
+          target_label="${GITHUB_REF#refs/tags/}"
+        else
+          is_release=false
+          target_label="main"
+          # so that a tag pointing at a commit pushed on main doesn't make us build a non-snapshot version
+          for tag in $(git tag --points-at HEAD); do
+            git tag -d "$tag"
+          done
+        fi
+
+        site_dir="$(mktemp -d)"
+        rmdir "$site_dir"
+        ./mill --no-daemon demo.makeGhPages "$site_dir"
+
+        pages_dir="$(mktemp -d)"
+        rmdir "$pages_dir"
+        if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+          git fetch --depth=1 origin gh-pages
+          git worktree add --detach "$pages_dir" FETCH_HEAD
+        else
+          git worktree add --orphan -b gh-pages "$pages_dir"
+        fi
+
+        if [ "$is_release" = true ]; then
+          # Replace the root site while keeping main/ (the main branch preview)
+          find "$pages_dir" -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'main' -exec rm -rf {} +
+          cp -R "$site_dir"/. "$pages_dir"/
+        else
+          rm -rf "$pages_dir/main"
+          mkdir -p "$pages_dir/main"
+          cp -R "$site_dir"/. "$pages_dir/main"/
+        fi
+        touch "$pages_dir/.nojekyll"
+
+        cd "$pages_dir"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add --all
+        if git diff --cached --quiet; then
+          echo "No changes to gh-pages"
+        else
+          git commit -m "Update demo site for $target_label ($GITHUB_SHA)"
+          git push origin HEAD:refs/heads/gh-pages
+        fi
+
   jupyter:
     runs-on: ubuntu-latest
     steps:
