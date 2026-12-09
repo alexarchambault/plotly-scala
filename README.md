@@ -14,7 +14,7 @@ It can be used from [almond](https://almond.sh), from scala-js, or from a Scala 
 
 It runs demos of the plotly.js documentation during its tests, to ensure that it is fine with all their features. That allows it to reliably cover a wide range of the plotly.js features - namely, all the examples of the supported sections of the plotly.js documentation are guaranteed to be fine.
 
-It is published for scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version). On the JVM, it requires Java 11 or later.
+It is published for scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version). On the JVM, it requires Java 8 or later on Scala 2, and Java 11 or later on Scala 3.
 
 ## Table of content
 

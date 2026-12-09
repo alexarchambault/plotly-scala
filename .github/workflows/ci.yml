@@ -28,7 +28,7 @@ jobs:
       with:
         fetch-depth: 2 # selective execution on PRs needs the base commit
     - uses: coursier/cache-action@v9
-    - run: scripts/ci-mill.sh "__[$SCALA_VERSION].{compile,test,mimaReportBinaryIssues}"
+    - run: scripts/ci-mill.sh "__[$SCALA_VERSION].{compile,test,mimaReportBinaryIssues,checkJavaRelease}"
       env:
         SCALA_VERSION: ${{ matrix.SCALA_VERSION }}
 
