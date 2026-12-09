@@ -54,8 +54,8 @@ object Versions {
 }
 
 val scalaVersions = Seq(Versions.scala213, Versions.scala212, Versions.scala3)
-// Scala Native support is only offered for Scala 3
-val nativeScalaVersions = Seq(Versions.scala3)
+// Scala.js and Scala Native support is only offered for Scala 3
+val jsNativeScalaVersions = Seq(Versions.scala3)
 
 object Deps {
   def almondScalaApi = mvn"sh.almond::jupyter-api:0.14.5"
@@ -226,15 +226,19 @@ object ClassFiles {
   }
 }
 
-trait PublishedJs extends Published, ScalaJSModule {
+// Modules cross-built for jsNativeScalaVersions only
+trait JsNativeScalaVersions extends ScalaSettings {
+  // the version ranges of the scala-2.13+ like source directories are computed from all the
+  // Scala versions, not only from jsNativeScalaVersions, so that Scala 3 gets the scala-2.13+ ones
+  override val crossScalaVersionsRangeAllVersions: Seq[String] = scalaVersions
+}
+
+trait PublishedJs extends Published, ScalaJSModule, JsNativeScalaVersions {
   def scalaJSVersion = Versions.scalaJs
 }
 
-trait PublishedNative extends Published, ScalaNativeModule {
+trait PublishedNative extends Published, ScalaNativeModule, JsNativeScalaVersions {
   def scalaNativeVersion = Versions.scalaNative
-  // the version ranges of the scala-2.13+ like source directories are computed from all the
-  // Scala versions, not only from nativeScalaVersions, so that Scala 3 gets the scala-2.13+ ones
-  override val crossScalaVersionsRangeAllVersions: Seq[String] = scalaVersions
 }
 
 // sbt-crossproject-like layout: foo/shared/src/main/scala, foo/jvm/src/main/scala, …, along
@@ -257,10 +261,10 @@ object core extends Module {
   object jvm extends Cross[Jvm](scalaVersions)
   trait Jvm  extends PublishedJvm, Platform, Core
 
-  object js extends Cross[Js](scalaVersions)
+  object js extends Cross[Js](jsNativeScalaVersions)
   trait Js  extends PublishedJs, Platform, Core
 
-  object native extends Cross[Native](nativeScalaVersions)
+  object native extends Cross[Native](jsNativeScalaVersions)
   trait Native  extends PublishedNative, Platform, Core
 }
 
@@ -293,14 +297,14 @@ object render extends Module {
     }
   }
 
-  object js extends Cross[Js](scalaVersions)
+  object js extends Cross[Js](jsNativeScalaVersions)
   trait Js  extends PublishedJs, Platform {
     def moduleDeps     = Seq(core.js())
     def mvnDeps        = Seq(Deps.jsoniterCore(scalaVersion()), Deps.scalajsDom)
     def compileMvnDeps = Seq(Deps.jsoniterMacros(scalaVersion()))
   }
 
-  object native extends Cross[Native](nativeScalaVersions)
+  object native extends Cross[Native](jsNativeScalaVersions)
   trait Native  extends PublishedNative, Platform {
     def moduleDeps = Seq(core.native())
     // No plotly.js webjar, unlike on the JVM: Scala Native binaries only have the resources
@@ -392,10 +396,10 @@ def fetchTestData = Task.Input {
 }
 
 object demo extends ScalaJSModule, SbtModule {
-  def scalaVersion   = Versions.scala213
+  def scalaVersion   = Versions.scala3
   def scalaJSVersion = Versions.scalaJs
-  def scalacOptions  = Seq("-deprecation", "-feature", "-Ymacro-annotations")
-  def moduleDeps     = Seq(render.js(Versions.scala213))
+  def scalacOptions  = Seq("-deprecation", "-feature")
+  def moduleDeps     = Seq(render.js(Versions.scala3))
   def mvnDeps        = Seq(Deps.scalatags)
 
   def demoSources = Task.Sources("src/main/scala/plotly/demo")
@@ -565,9 +569,11 @@ object dev extends Module {
   /** The modules we publish, for all the Scala versions */
   def publishedModules: Seq[PublishModule] =
     scalaVersions.flatMap { sv =>
-      Seq(core.jvm(sv), core.js(sv), render.jvm(sv), render.js(sv), almond(sv))
+      Seq(core.jvm(sv), render.jvm(sv), almond(sv))
     } ++
-      nativeScalaVersions.flatMap(sv => Seq(core.native(sv), render.native(sv)))
+      jsNativeScalaVersions.flatMap { sv =>
+        Seq(core.js(sv), core.native(sv), render.js(sv), render.native(sv))
+      }
 
   /** A Maven repository with all the modules of [[publishedModules]] */
   def localRepo: T[PathRef] = {

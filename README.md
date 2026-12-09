@@ -14,7 +14,7 @@ It can be used from [Almond](https://almond.sh) Jupyter notebooks, from [Scala C
 
 It runs demos of the plotly.js documentation and validates its classes and enums against the plotly.js schema during its tests, to ensure that it is fine with all their features. That allows it to reliably cover a wide range of the plotly.js features - namely, all the examples of the supported sections of the plotly.js documentation are guaranteed to be fine.
 
-It is published for Scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version), for the JVM and Scala.js 1.x, and for Scala Native 0.5.x on Scala 3 only. On the JVM, it requires Java 8 or later on Scala 2, and Java 11 or later on Scala 3.
+It is published for Scala 2.12, 2.13, and 3 (built with the Scala 3 LTS, so that it can be used from any later Scala 3 version), for the JVM, and for Scala.js 1.x and Scala Native 0.5.x on Scala 3 only. On the JVM, it requires Java 8 or later on Scala 2, and Java 11 or later on Scala 3.
 
 ## Table of contents
 
@@ -40,8 +40,8 @@ Latest version: [![Maven Central](https://img.shields.io/maven-central/v/org.plo
 | Module | Platforms | Purpose |
 | --- | --- | --- |
 | `plotly-almond` | JVM | Display interactive plots in [Almond](https://almond.sh) Jupyter notebooks (depends on `plotly-render` and `plotly-core`) |
-| `plotly-render` | JVM, Scala.js, Scala Native (Scala 3 only) | Render plots to HTML / open them in a browser (JVM, Scala Native) or plot into DOM elements (Scala.js), plus [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala) JSON codecs in `plotly.Codecs` (depends on `plotly-core`) |
-| `plotly-core` | JVM, Scala.js, Scala Native (Scala 3 only) | Core data model (`Trace`, `Layout`, `Config`, `plotly.element.*`), with no JSON or rendering dependencies |
+| `plotly-render` | JVM; Scala.js and Scala Native on Scala 3 only | Render plots to HTML / open them in a browser (JVM, Scala Native) or plot into DOM elements (Scala.js), plus [jsoniter-scala](https://github.com/plokhotnyuk/jsoniter-scala) JSON codecs in `plotly.Codecs` (depends on `plotly-core`) |
+| `plotly-core` | JVM; Scala.js and Scala Native on Scala 3 only | Core data model (`Trace`, `Layout`, `Config`, `plotly.element.*`), with no JSON or rendering dependencies |
 
 ## Quick start
 
@@ -127,7 +127,7 @@ Plotly.plot("plot.html", traces, layout, useCdn = false, openInBrowser = false)
 `Plotly.jsSnippet` and `Plotly.jsonSnippet` are also available on the JVM to embed plots into your own HTML pages or serialize them to JSON.
 
 #### Scala.js
-Enable Scala.js with `//> using platform scala-js` and use `::` before the version (for example in `plot.sc`, linked with `scala-cli --power package --js plot.sc -o main.js`):
+Scala.js is only supported on Scala 3. Enable Scala.js with `//> using platform scala-js` and use `::` before the version (for example in `plot.sc`, linked with `scala-cli --power package --js plot.sc -o main.js`):
 ```scala
 //> using platform scala-js
 //> using dep org.plotly-scala::plotly-render::0.9.0
@@ -189,7 +189,7 @@ In [sbt](https://www.scala-sbt.org/):
 // JVM
 libraryDependencies += "org.plotly-scala" %% "plotly-render" % "0.9.0" // or "plotly-core", "plotly-almond"
 
-// Scala.js (or crossProject)
+// Scala.js (or crossProject), Scala 3 only
 libraryDependencies += "org.plotly-scala" %%% "plotly-render" % "0.9.0" // or "plotly-core"
 ```
 
