@@ -33,10 +33,12 @@ object Versions {
   def dataClass     = "0.3.2-20261209.003232-3"
   def plotlyJs      = "4.1.0"
   def jsoniterScala = "2.45.0"
-  // on Scala 2, the last jsoniter-scala version whose classes all target Java 8 (2.13.9 added a
-  // Java 11 one, ByteArrayAccess), so that the Scala 2 artifacts, along with their dependencies,
-  // can be used on Java 8 (see ScalaSettings.javaRelease and the checkJavaRelease tasks)
-  def jsoniterScala2 = "2.13.8" // scala-steward:off
+  // on Scala 2, the last jsoniter-scala version that runs on Java 8, so that the Scala 2
+  // artifacts, along with their dependencies, can be used on Java 8 (see ScalaSettings.javaRelease
+  // and the checkJavaRelease tasks): 2.13.6 to 2.13.8 call Java 9 methods, Math.multiplyHigh and
+  // ByteBuffer.position(Int): ByteBuffer (NoSuchMethodError on Java 8), and 2.13.9 added a Java 11
+  // class, ByteArrayAccess
+  def jsoniterScala2 = "2.13.5" // scala-steward:off
 
   // Used by the dev.* commands
   // almond version of the dev.jupyterCmd kernels: a snapshot, for the new notebook coursier logger
