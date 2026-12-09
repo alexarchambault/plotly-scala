@@ -34,8 +34,9 @@ object Versions {
   // Used by the dev.* commands
   // almond version of the dev.jupyterCmd kernels: a snapshot, for the new notebook coursier logger
   // (--use-notebook-coursier-logger), that doesn't show failed downloads (like those of the
-  // sources JARs that don't exist), coming after 0.15.0
-  def almond   = "0.15.1-SNAPSHOT"
+  // sources JARs that don't exist), coming after 0.15.0, pinned to a timestamped build (rather
+  // than 0.15.1-SNAPSHOT), so that the kernels don't change from one day to the next
+  def almond   = "0.15.1-20261208.211426-164"
   def coursier = "2.1.26" // cs launcher installing these kernels
   def uv       = "0.12.18"
   def devJvm   = "21"     // JVM these kernels run on
