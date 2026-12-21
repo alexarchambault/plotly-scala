@@ -27,7 +27,7 @@ object Versions {
   // the Scala 3 LTS, so that the library can be used from any later Scala 3 version
   def scala3      = "3.3.9"
   def scalaJs     = "1.23.0"
-  def scalaNative = "0.5.13"
+  def scalaNative = "0.5.14"
   // a snapshot, for the nullOptionBuilderMethodName and nullOptionCopyMethodName @data arguments,
   // pinned to a timestamped build (rather than 0.3.2-SNAPSHOT), so that the build doesn't change
   // when a new snapshot is published, and so that coursier doesn't have to refresh the
