@@ -33,7 +33,7 @@ object Versions {
   // when a new snapshot is published, and so that coursier doesn't have to refresh the
   // maven-metadata.xml of the snapshot (concurrent refreshes of it make it fail now and then)
   def dataClass     = "0.3.2-20261209.003232-3"
-  def plotlyJs      = "4.1.0"
+  def plotlyJs      = "4.3.1"
   def jsoniterScala = "2.45.0"
   // on Scala 2, the last jsoniter-scala version that runs on Java 8, so that the Scala 2
   // artifacts, along with their dependencies, can be used on Java 8 (see ScalaSettings.javaRelease
