@@ -34,7 +34,7 @@ object Versions {
   // maven-metadata.xml of the snapshot (concurrent refreshes of it make it fail now and then)
   def dataClass     = "0.3.2-20261209.003232-3"
   def plotlyJs      = "4.1.0"
-  def jsoniterScala = "2.45.0"
+  def jsoniterScala = "2.46.0"
   // on Scala 2, the last jsoniter-scala version that runs on Java 8, so that the Scala 2
   // artifacts, along with their dependencies, can be used on Java 8 (see ScalaSettings.javaRelease
   // and the checkJavaRelease tasks): 2.13.6 to 2.13.8 call Java 9 methods, Math.multiplyHigh and
